@@ -1122,8 +1122,32 @@
       const kota = m.kota || 'Cirebon';
       const tglCetak = m.tglRaport || new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
       const kepsek = m.kepsek || m.kepala || 'Kepala Madrasah';
-      const waliKelas = String(s.waliKelas || s.wali_kelas || m.waliKelas || '').trim();
-      const musyrif = String(thzData.musyrif || s.musyrif || m.musyrif || '').trim();
+      // Cari nama Wali Kelas secara menyeluruh dari data santri, data kelas, maupun pengaturan madrasah
+      const kelasKey = String(s.kelas || '').trim();
+      const kelasObj = (state.classes && Array.isArray(state.classes))
+        ? state.classes.find(c => String(c.nama || c.name || c.id || '').trim() === kelasKey)
+        : (state.kelasList && Array.isArray(state.kelasList))
+          ? state.kelasList.find(c => String(c.nama || c.name || c.id || '').trim() === kelasKey)
+          : null;
+      const waliMap = (m.waliKelasMap && typeof m.waliKelasMap === 'object') ? m.waliKelasMap
+        : (state.waliKelas && typeof state.waliKelas === 'object' && !Array.isArray(state.waliKelas)) ? state.waliKelas
+        : (state.waliKelasMap && typeof state.waliKelasMap === 'object') ? state.waliKelasMap
+        : null;
+      const waliFromMap = waliMap ? (waliMap[kelasKey] || waliMap['Kelas ' + kelasKey] || waliMap[kelasKey.replace(/^kelas\s+/i, '')] || '') : '';
+      const waliKelas = String(
+        s.waliKelas || s.wali_kelas || s.walikelas || s.namaWaliKelas ||
+        (kelasObj && (kelasObj.waliKelas || kelasObj.wali_kelas || kelasObj.walikelas || kelasObj.wali)) ||
+        waliFromMap ||
+        m.waliKelas || m.wali_kelas || m.walikelas || m.namaWaliKelas ||
+        ''
+      ).trim();
+
+      const musyrif = String(
+        thzData.musyrif || thzData.namaMusyrif || thzData.pembimbing ||
+        s.musyrif || s.musyrifTahfidz ||
+        m.musyrif || m.musyrifTahfidz || m.namaMusyrif ||
+        ''
+      ).trim();
       const ortu = s.namaAyah || s.namaWali || s.ayah || 'Orang Tua / Wali';
 
       document.getElementById('page-5').innerHTML = `
