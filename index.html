@@ -846,16 +846,32 @@
     /*************************************************************************
      * 6. HITUNG NILAI & RANGKING
      *************************************************************************/
-    function computeStudentStats(students, targetSantri, smt) {
+    function getActiveSubjects(state) {
+      const raw = (state && Array.isArray(state.subjects) && state.subjects.length)
+        ? state.subjects
+        : (state && Array.isArray(state.mapel) && state.mapel.length)
+          ? state.mapel
+          : SUBJECTS;
+      return raw.map((sub, idx) => ({
+        id: sub.id || sub.key || sub.kode || ('mapel_' + idx),
+        group: (String(sub.group || sub.kelompok || 'A').toUpperCase().startsWith('B') || /mulok|lokal/i.test(String(sub.group || sub.kelompok || ''))) ? 'B' : 'A',
+        label: sub.label || sub.nama || sub.name || sub.id || ('Mapel ' + (idx + 1)),
+        arab: sub.arab || sub.namaArab || sub.nameAr || '',
+        kkm: (sub.kkm !== undefined && sub.kkm !== '' && !isNaN(Number(sub.kkm))) ? Number(sub.kkm) : 70
+      }));
+    }
+
+    function computeStudentStats(students, targetSantri, smt, activeSubjects) {
+      const list = Array.isArray(activeSubjects) && activeSubjects.length ? activeSubjects : SUBJECTS;
       const getTotal = (s) => {
         const scores = (s.nilai && s.nilai[smt]) || s.scores?.[smt] || {};
-        return SUBJECTS.reduce((acc, sub) => acc + (Number(scores[sub.id]) || 0), 0);
+        return list.reduce((acc, sub) => acc + (Number(scores[sub.id]) || 0), 0);
       };
       const sameClass = students.filter(s => (s.kelas || '') === (targetSantri.kelas || ''));
       const sorted = sameClass.map(s => ({ nis: s.nis, total: getTotal(s) })).sort((a, b) => b.total - a.total);
       const rankIdx = sorted.findIndex(x => String(x.nis) === String(targetSantri.nis));
       const total = getTotal(targetSantri);
-      const avg = SUBJECTS.length ? (total / SUBJECTS.length) : 0;
+      const avg = list.length ? (total / list.length) : 0;
       return {
         total,
         avg: avg.toFixed(1),
@@ -881,7 +897,8 @@
       const absen = (s.absensi && s.absensi[smt]) || s.attendance?.[smt] || { sakit: 0, izin: 0, alpa: 0 };
       const catatanWali = (s.catatan && s.catatan[smt]) || s.notes?.[smt] || 'Terus tingkatkan semangat belajar, kedisiplinan, dan akhlakul karimah.';
       const keputusan = s.keputusan || (smt === 2 ? 'Naik ke kelas berikutnya' : '');
-      const stats = computeStudentStats(state.students || [], s, smt);
+      const activeSubjects = getActiveSubjects(state);
+      const stats = computeStudentStats(state.students || [], s, smt, activeSubjects);
 
       // ----- HALAMAN 1: SAMPUL -----
       document.getElementById('page-1').innerHTML = `
@@ -969,7 +986,7 @@
       `;
 
       // ----- HALAMAN 3: RAPORT UMUM -----
-      const renderRows = (group) => SUBJECTS.filter(sub => sub.group === group).map((sub, i) => {
+      const renderRows = (group) => activeSubjects.filter(sub => sub.group === group).map((sub, i) => {
         const val = scores[sub.id] !== undefined && scores[sub.id] !== '' ? Number(scores[sub.id]) : null;
         const isLow = val !== null && val < sub.kkm;
         return `
@@ -1105,8 +1122,8 @@
       const kota = m.kota || 'Cirebon';
       const tglCetak = m.tglRaport || new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
       const kepsek = m.kepsek || m.kepala || 'Kepala Madrasah';
-      const waliKelas = s.waliKelas || m.waliKelas || 'Wali Kelas';
-      const musyrif = thzData.musyrif || m.musyrif || 'Musyrif Tahfidz';
+      const waliKelas = String(s.waliKelas || s.wali_kelas || m.waliKelas || '').trim();
+      const musyrif = String(thzData.musyrif || s.musyrif || m.musyrif || '').trim();
       const ortu = s.namaAyah || s.namaWali || s.ayah || 'Orang Tua / Wali';
 
       document.getElementById('page-5').innerHTML = `
@@ -1130,12 +1147,12 @@
           <div class="ttd-box">
             <div>&nbsp;<br/><strong>Wali Kelas</strong></div>
             <div class="ttd-space">${m.ttdWali ? `<img src="${esc(m.ttdWali)}" alt="TTD Wali" />` : ''}</div>
-            <div class="ttd-name">${esc(waliKelas)}</div>
+            <div class="ttd-name">${waliKelas ? esc(waliKelas) : '&nbsp;'}</div>
           </div>
           <div class="ttd-box">
             <div>Pembimbing,<br/><strong>Musyrif Tahfidz</strong></div>
             <div class="ttd-space">${m.ttdMusyrif ? `<img src="${esc(m.ttdMusyrif)}" alt="TTD Musyrif" />` : ''}</div>
-            <div class="ttd-name">${esc(musyrif)}</div>
+            <div class="ttd-name">${musyrif ? esc(musyrif) : '&nbsp;'}</div>
           </div>
           <div class="ttd-box">
             <div>Mengesahkan,<br/><strong>Kepala Madrasah</strong></div>
