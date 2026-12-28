@@ -249,6 +249,12 @@
       .doa-card .doa-arab { font-size: 13.5px !important; margin-bottom: 4px !important; }
       .doa-card p { font-size: 9px !important; line-height: 1.35 !important; }
       .page-num-foot { padding-top: 5px !important; font-size: 8px !important; }
+      .smt-select { padding: 5px 6px !important; font-size: 11px !important; }
+      .thz-meta { font-size: 8px !important; padding: 3px 6px !important; margin-bottom: 5px !important; }
+      .thz-aspects { font-size: 8px !important; margin-bottom: 5px !important; }
+      .thz-aspects th, .thz-aspects td { padding: 2px 3px !important; }
+      .scale-table { font-size: 8.2px !important; margin-bottom: 5px !important; }
+      .scale-table th, .scale-table td { padding: 2px 4px !important; }
       .bottombar {
         bottom: 10px;
         padding: 4px 8px;
@@ -471,6 +477,33 @@
     .thz-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .badge-lulus { color: var(--emerald-900); font-weight: 800; }
     .badge-proses { color: var(--amber-600); font-weight: 700; }
+    .badge-empty { color: var(--slate-500); font-weight: 500; }
+    .thz-meta {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px;
+      font-size: 9px; background: var(--slate-50); padding: 4px 8px;
+      border: 1px solid var(--slate-200); border-radius: 4px; margin-bottom: 6px;
+    }
+    .thz-aspects { width: 100%; border-collapse: collapse; font-size: 8.8px; margin-bottom: 7px; }
+    .thz-aspects th, .thz-aspects td { border: 1px solid var(--slate-300); padding: 2.5px 4px; text-align: center; }
+    .thz-aspects th { background: #0e7490; color: #fff; font-weight: 700; font-size: 8.2px; }
+    .thz-aspects td.lbl { text-align: left; font-weight: 600; color: var(--slate-700); }
+    .thz-extra {
+      margin-top: 5px; font-size: 8.3px; color: var(--emerald-900); background: var(--emerald-50);
+      border: 1px solid var(--emerald-100); border-radius: 4px; padding: 3px 6px;
+    }
+    .smt-select {
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 700;
+      font-family: inherit; cursor: pointer; outline: none;
+    }
+    .smt-select option { background: #064e3b; color: #fff; }
+    .ttd-nip { font-size: 8.5px; color: var(--slate-600); font-weight: 500; min-height: 11px; }
+    .scale-table { width: 100%; border-collapse: collapse; font-size: 9px; margin-bottom: 7px; }
+    .scale-table th, .scale-table td { border: 1px solid var(--slate-300); padding: 2.5px 5px; }
+    .scale-table th { background: var(--emerald-900); color: #fff; font-weight: 700; text-align: center; font-size: 8.5px; }
+    .scale-table.teal th { background: #0e7490; }
+    .scale-note { font-size: 8.2px; color: var(--slate-600); margin: -3px 0 7px; text-align: center; }
+    .raport-table tr.total-row td { background: var(--emerald-50); font-weight: 800; color: var(--emerald-950); }
 
     /* ================= PAGE 5: PENGESAHAN ================= */
     .ttd-grid {
@@ -544,11 +577,11 @@
       <form onsubmit="handleManualSubmit(event)">
         <div class="input-group">
           <label for="inp-nis">NIS Santri</label>
-          <input id="inp-nis" type="text" placeholder="Contoh: 262740001" required autocomplete="off" />
+          <input id="inp-nis" type="text" placeholder="Contoh: 262701001" required autocomplete="off" />
         </div>
         <div class="input-group">
           <label for="inp-token">Kode Token</label>
-          <input id="inp-token" type="text" placeholder="Contoh: A7K9M" required autocomplete="off" style="text-transform:uppercase;" />
+          <input id="inp-token" type="text" placeholder="Contoh: 1A2B3C4D5E" maxlength="10" required autocomplete="off" style="text-transform:uppercase;" />
         </div>
         <div class="input-group">
           <label for="inp-smt">Semester</label>
@@ -561,6 +594,9 @@
           📖 Buka E-Book Raport
         </button>
       </form>
+      <a href="portal-santri.html" class="btn btn-ghost" style="width:100%; margin-top:10px; font-size:12px;">
+        ← Kembali ke Portal Santri
+      </a>
     </div>
   </div>
 
@@ -579,7 +615,7 @@
       <div style="font-size:44px; margin-bottom:10px;">⚠️</div>
       <h1 id="err-title">Raport Tidak Dapat Dibuka</h1>
       <p class="sub" id="err-msg">Terjadi kesalahan saat memverifikasi data santri.</p>
-      <a href="index.html" class="btn btn-primary" style="width:100%;">← Kembali ke Halaman Awal</a>
+      <a href="portal-santri.html" class="btn btn-primary" style="width:100%;">← Kembali ke Portal Santri</a>
     </div>
   </div>
 
@@ -594,10 +630,14 @@
         </div>
       </div>
       <div class="topbar-actions">
+        <select id="smt-switcher" class="smt-select" aria-label="Pilih Semester" onchange="switchSemester(this.value)" title="Ganti Semester">
+          <option value="1">Smt 1</option>
+          <option value="2">Smt 2</option>
+        </select>
         <button type="button" class="btn btn-amber" onclick="window.print()" title="Unduh PDF / Cetak 5 Halaman A4">
           🖨️ <span class="hide-xs">PDF / Cetak</span>
         </button>
-        <a href="index.html" class="btn btn-outline" title="Ganti Santri">
+        <a href="portal-santri.html" class="btn btn-outline" title="Kembali ke Portal Santri">
           ↩
         </a>
       </div>
@@ -645,9 +685,8 @@
 
   <script>
     /*************************************************************************
-     * 1. KONFIGURASI SUPABASE (SESUAIKAN DENGAN PROYEK SUPABASE ANDA)
+     * 1. KONFIGURASI SUPABASE (SINKRON DENGAN e-RAPORT & e-TAHFIDZ TERPADU)
      *************************************************************************/
-    // Tempel hasil tombol "Salin Konfigurasi Sinkronisasi (JSON)" dari panel Kartu ID ke sini
     const SUPABASE_URL = 'https://twdiyflzdyenmygewvfg.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_tL7uSLx-XpoVW_8bvjtbbQ_6IWdn4dH';
     const SUPABASE_TABLE = 'eraport_state';
@@ -655,7 +694,10 @@
     const TOKEN_SALT = 'MDTU-ARRASYID-FLIP-2026';
     const SYNC_DEFAULT_SALT = TOKEN_SALT;
 
-    // Daftar Mata Pelajaran (sesuai struktur index.html MDTU AR-RASYID)
+    const DEFAULT_WEIGHTS = { tugas: 10, harian: 20, uts: 30, uas: 40 };
+    const DEFAULT_THZ_WEIGHTS = { kelancaran: 30, tajwid: 30, murajaah: 25, adab: 15 };
+
+    // Daftar Mata Pelajaran default (fallback jika state.subjects kosong)
     const SUBJECTS = [
       { id: 'alquran',    group: 'A', label: "Al Qur'an",      arab: 'القرآن',           kkm: 70 },
       { id: 'hadist',     group: 'A', label: 'Hadist',         arab: 'الحديث',           kkm: 70 },
@@ -669,28 +711,51 @@
       { id: 'aqidatul',   group: 'B', label: 'Aqidatul Awwam', arab: 'عقيدة العوام',     kkm: 70 },
     ];
 
-    // 37 Surat Juz 30 (An-Naba s.d. An-Nas)
-    const SURAT_JUZ_30 = [
-      { no: 78, nama: "An-Naba'", ayat: 40 }, { no: 79, nama: "An-Nazi'at", ayat: 46 },
-      { no: 80, nama: "'Abasa", ayat: 42 }, { no: 81, nama: "At-Takwir", ayat: 29 },
-      { no: 82, nama: "Al-Infitar", ayat: 19 }, { no: 83, nama: "Al-Mutaffifin", ayat: 36 },
-      { no: 84, nama: "Al-Insyiqaq", ayat: 25 }, { no: 85, nama: "Al-Buruj", ayat: 22 },
-      { no: 86, nama: "At-Tariq", ayat: 17 }, { no: 87, nama: "Al-A'la", ayat: 19 },
-      { no: 88, nama: "Al-Gasyiyah", ayat: 26 }, { no: 89, nama: "Al-Fajr", ayat: 30 },
-      { no: 90, nama: "Al-Balad", ayat: 20 }, { no: 91, nama: "Asy-Syams", ayat: 15 },
-      { no: 92, nama: "Al-Lail", ayat: 21 }, { no: 93, nama: "Ad-Duha", ayat: 11 },
-      { no: 94, nama: "Asy-Syarh", ayat: 8 }, { no: 95, nama: "At-Tin", ayat: 8 },
-      { no: 96, nama: "Al-'Alaq", ayat: 19 }, { no: 97, nama: "Al-Qadr", ayat: 5 },
-      { no: 98, nama: "Al-Bayyinah", ayat: 8 }, { no: 99, nama: "Az-Zalzalah", ayat: 8 },
-      { no: 100, nama: "Al-'Adiyat", ayat: 11 }, { no: 101, nama: "Al-Qari'ah", ayat: 11 },
-      { no: 102, nama: "At-Takasur", ayat: 8 }, { no: 103, nama: "Al-'Asr", ayat: 3 },
-      { no: 104, nama: "Al-Humazah", ayat: 9 }, { no: 105, nama: "Al-Fil", ayat: 5 },
-      { no: 106, nama: "Quraisy", ayat: 4 }, { no: 107, nama: "Al-Ma'un", ayat: 7 },
-      { no: 108, nama: "Al-Kausar", ayat: 3 }, { no: 109, nama: "Al-Kafirun", ayat: 6 },
-      { no: 110, nama: "An-Nasr", ayat: 3 }, { no: 111, nama: "Al-Lahab", ayat: 5 },
-      { no: 112, nama: "Al-Ikhlas", ayat: 4 }, { no: 113, nama: "Al-Falaq", ayat: 5 },
-      { no: 114, nama: "An-Nas", ayat: 6 }
+    // 37 Surat Juz 30 — 100% identik dengan THZ_JUZ30_SURAHS di aplikasi utama (An-Nas s.d. An-Naba')
+    const THZ_JUZ30_SURAHS = [
+      { no: 114, short: "An-Nas", latin: "An-Nas", arab: "الناس", ayat: 6, tahap: "Surat Pendek" },
+      { no: 113, short: "Al-Flq", latin: "Al-Falaq", arab: "الفلق", ayat: 5, tahap: "Surat Pendek" },
+      { no: 112, short: "Al-Ikh", latin: "Al-Ikhlas", arab: "الإخلاص", ayat: 4, tahap: "Surat Pendek" },
+      { no: 111, short: "Al-Lhb", latin: "Al-Lahab", arab: "المسد", ayat: 5, tahap: "Surat Pendek" },
+      { no: 110, short: "An-Nsr", latin: "An-Nashr", arab: "النصر", ayat: 3, tahap: "Surat Pendek" },
+      { no: 109, short: "Al-Kfr", latin: "Al-Kafirun", arab: "الكافرون", ayat: 6, tahap: "Surat Pendek" },
+      { no: 108, short: "Al-Kts", latin: "Al-Kautsar", arab: "الكوثر", ayat: 3, tahap: "Surat Pendek" },
+      { no: 107, short: "Al-M'n", latin: "Al-Ma'un", arab: "الماعون", ayat: 7, tahap: "Surat Pendek" },
+      { no: 106, short: "Qrysy", latin: "Quraisy", arab: "قريش", ayat: 4, tahap: "Surat Pendek" },
+      { no: 105, short: "Al-Fil", latin: "Al-Fil", arab: "الفيل", ayat: 5, tahap: "Surat Pendek" },
+      { no: 104, short: "Al-Hmz", latin: "Al-Humazah", arab: "الهمزة", ayat: 9, tahap: "Menengah Awal" },
+      { no: 103, short: "Al-'Asr", latin: "Al-'Ashr", arab: "العصر", ayat: 3, tahap: "Menengah Awal" },
+      { no: 102, short: "At-Tkt", latin: "At-Takatsur", arab: "التكاثر", ayat: 8, tahap: "Menengah Awal" },
+      { no: 101, short: "Al-Qr'", latin: "Al-Qari'ah", arab: "القارعة", ayat: 11, tahap: "Menengah Awal" },
+      { no: 100, short: "Al-'Ad", latin: "Al-'Adiyat", arab: "العاديات", ayat: 11, tahap: "Menengah Awal" },
+      { no: 99, short: "Az-Zlz", latin: "Az-Zalzalah", arab: "الزلزلة", ayat: 8, tahap: "Menengah Awal" },
+      { no: 98, short: "Al-Byn", latin: "Al-Bayyinah", arab: "البينة", ayat: 8, tahap: "Menengah Awal" },
+      { no: 97, short: "Al-Qdr", latin: "Al-Qadr", arab: "القدر", ayat: 5, tahap: "Menengah Awal" },
+      { no: 96, short: "Al-'Alq", latin: "Al-'Alaq", arab: "العلق", ayat: 19, tahap: "Menengah Awal" },
+      { no: 95, short: "At-Tin", latin: "At-Tin", arab: "التين", ayat: 8, tahap: "Menengah Awal" },
+      { no: 94, short: "Al-Ins", latin: "Al-Insyirah", arab: "الشرح", ayat: 8, tahap: "Menengah Awal" },
+      { no: 93, short: "Ad-Dhh", latin: "Ad-Dhuha", arab: "الضحى", ayat: 11, tahap: "Menengah Awal" },
+      { no: 92, short: "Al-Lail", latin: "Al-Lail", arab: "الليل", ayat: 21, tahap: "Menengah Lanjutan" },
+      { no: 91, short: "Asy-Sy", latin: "Asy-Syams", arab: "الشمس", ayat: 15, tahap: "Menengah Lanjutan" },
+      { no: 90, short: "Al-Bld", latin: "Al-Balad", arab: "البلد", ayat: 20, tahap: "Menengah Lanjutan" },
+      { no: 89, short: "Al-Fjr", latin: "Al-Fajr", arab: "الفجر", ayat: 30, tahap: "Menengah Lanjutan" },
+      { no: 88, short: "Al-Ghs", latin: "Al-Ghasyiyah", arab: "الغاشية", ayat: 26, tahap: "Menengah Lanjutan" },
+      { no: 87, short: "Al-A'la", latin: "Al-A'la", arab: "الأعلى", ayat: 19, tahap: "Menengah Lanjutan" },
+      { no: 86, short: "Ath-Th", latin: "Ath-Thariq", arab: "الطارق", ayat: 17, tahap: "Menengah Lanjutan" },
+      { no: 85, short: "Al-Brj", latin: "Al-Buruj", arab: "البروج", ayat: 22, tahap: "Menengah Lanjutan" },
+      { no: 84, short: "Al-Inq", latin: "Al-Insyiqaq", arab: "الانشقاق", ayat: 25, tahap: "Surat Panjang" },
+      { no: 83, short: "Al-Mtf", latin: "Al-Muthaffifin", arab: "المطففين", ayat: 36, tahap: "Surat Panjang" },
+      { no: 82, short: "Al-Inf", latin: "Al-Infithar", arab: "الانفطار", ayat: 19, tahap: "Surat Panjang" },
+      { no: 81, short: "At-Tkw", latin: "At-Takwir", arab: "التكوير", ayat: 29, tahap: "Surat Panjang" },
+      { no: 80, short: "'Abasa", latin: "'Abasa", arab: "عبس", ayat: 42, tahap: "Surat Panjang" },
+      { no: 79, short: "An-Nz'", latin: "An-Nazi'at", arab: "النازعات", ayat: 46, tahap: "Surat Panjang" },
+      { no: 78, short: "An-Nb'", latin: "An-Naba'", arab: "النبأ", ayat: 40, tahap: "Surat Panjang" }
     ];
+
+    const THZ_SURAH_MAP = {};
+    THZ_JUZ30_SURAHS.forEach((sr) => {
+      THZ_SURAH_MAP[sr.latin.toLowerCase()] = sr;
+    });
 
     /*************************************************************************
      * 2. FUNGSI GENERATOR TOKEN QR (HARUS SAMA DENGAN KARTU ID SANTRI)
@@ -735,6 +800,9 @@
     const TOTAL_PAGES = 5;
     let currentZoom = 1.0;
     let html5QrScanner = null;
+    let cachedState = null;
+    let cachedStudent = null;
+    let currentSmt = 1;
 
     function showView(id) {
       ['gate-view', 'loading-view', 'error-view', 'reader-view'].forEach(v => {
@@ -752,27 +820,87 @@
       return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
-    function getPredikat(score) {
-      const n = Number(score);
-      if (isNaN(n)) return '-';
-      if (n >= 90) return 'A';
-      if (n >= 80) return 'B';
-      if (n >= 70) return 'C';
-      return 'D';
+    function isEmptyScoreVal(v) {
+      return v === '' || v === null || v === undefined || (typeof v === 'string' && v.trim() === '');
     }
 
-    function getPredikatLabel(p) {
-      return ({ A: 'Sangat Baik', B: 'Baik', C: 'Cukup', D: 'Kurang' })[p] || '-';
+    function normTapel(v) {
+      const s = String(v || '').trim();
+      const m = s.match(/\d{4}\/\d{4}/);
+      return m ? m[0] : s;
+    }
+
+    function getStudentTapel(st, defaultTapel) {
+      return normTapel(st?.tapel || '') || defaultTapel;
+    }
+
+    function getNamaLembaga(state) {
+      const m = (state && state.madrasah) || {};
+      const t = (state && state.texts) || {};
+      const jenjang = String(t.jenjangSingkat || 'MDTU').trim();
+      const rawNama = String(m.nama || 'AR - RASYID').trim();
+      if (!rawNama) return jenjang;
+      return rawNama.toUpperCase().startsWith(jenjang.toUpperCase())
+        ? rawNama
+        : `${jenjang} ${rawNama}`.trim();
+    }
+
+    // Skala predikat akademik — selaras dengan Pedoman Penilaian Raport & getAkademikPredikat()
+    function getAkademikPredikat(score) {
+      if (score === null || score === undefined || isNaN(score)) {
+        return { label: '-', isLow: false };
+      }
+      const n = Number(score);
+      if (n >= 91) return { label: 'Istimewa', isLow: false };
+      if (n >= 81) return { label: 'Sangat Baik', isLow: false };
+      if (n >= 71) return { label: 'Baik', isLow: false };
+      if (n >= 61) return { label: 'Cukup', isLow: false };
+      return { label: 'Kurang', isLow: true };
+    }
+
+    // Skala predikat kualitas Tahfidz — selaras dengan thz_getPredikat() (Tanpa KKM)
+    function thz_getPredikat(score) {
+      if (score === null || score === undefined || isNaN(score)) {
+        return { arab: 'Belum Ada', id: 'Belum Ada' };
+      }
+      const n = Number(score);
+      if (n >= 90) return { arab: 'Mumtaz', id: 'Sangat Baik' };
+      if (n >= 80) return { arab: 'Jayyid Jiddan', id: 'Baik' };
+      if (n >= 70) return { arab: 'Jayyid', id: 'Cukup Baik' };
+      return { arab: 'Maqbul', id: 'Berkembang' };
     }
 
     function isDesktopSpread() {
       return window.innerWidth >= 960;
     }
 
+    function updateTopbarMeta(state, santri, smt) {
+      const m = (state && state.madrasah) || {};
+      const defaultTapel = normTapel(m.tapel || '2026/2027') || '2026/2027';
+      const tapel = getStudentTapel(santri, defaultTapel);
+      const kelasLbl = santri.kelas ? `Kelas ${santri.kelas}` : '-';
+      document.getElementById('top-title').textContent = santri.nama || 'Raport Santri';
+      document.getElementById('top-sub').textContent = `${kelasLbl} • Semester ${smt} • TP ${tapel}`;
+      const switcher = document.getElementById('smt-switcher');
+      if (switcher) switcher.value = String(smt);
+      document.title = `Raport ${santri.nama || 'Santri'} — ${getNamaLembaga(state)}`;
+    }
+
+    function switchSemester(val) {
+      if (!cachedState || !cachedStudent) return;
+      currentSmt = String(val) === '2' ? 2 : 1;
+      renderAllPages(cachedState, cachedStudent, currentSmt);
+      updateTopbarMeta(cachedState, cachedStudent, currentSmt);
+      updateBookView();
+    }
+
     /*************************************************************************
      * 4. FETCH DATA SUPABASE (READ-ONLY)
      *************************************************************************/
     async function fetchSupabaseState() {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+        throw new Error('KONFIGURASI_BELUM_DIISI');
+      }
       const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=data&id=eq.${encodeURIComponent(ROW_ID)}&limit=1`;
       const res = await fetch(url, {
         headers: {
@@ -795,7 +923,8 @@
     async function init() {
       const params = new URLSearchParams(window.location.search);
       const nis = (params.get('nis') || '').trim();
-      const smt = params.get('smt') === '2' ? 2 : 1;
+      const smtParam = params.get('smt');
+      const smt = smtParam === '2' ? 2 : 1;
       const token = (params.get('t') || '').trim().toUpperCase();
 
       if (!nis) {
@@ -821,14 +950,22 @@
         }
 
         const students = Array.isArray(state.students) ? state.students : [];
-        const santri = students.find(s => String(s.nis || '').trim() === nis);
+        const defaultTapel = normTapel(state.madrasah?.tapel || '2026/2027') || '2026/2027';
+        const matches = students.filter(s => String(s.nis || '').trim() === nis);
+        const santri = matches.find(s => s.aktif !== false && getStudentTapel(s, defaultTapel) === defaultTapel)
+          || matches.find(s => s.aktif !== false)
+          || matches[0];
         if (!santri) {
           showError('Santri Tidak Ditemukan', `Data raport untuk NIS ${nis} tidak ditemukan atau belum di-publish oleh madrasah.`);
           return;
         }
-        renderAllPages(state, santri, smt);
-        document.getElementById('top-title').textContent = santri.nama || 'Raport Santri';
-        document.getElementById('top-sub').textContent = `${santri.kelas || '-'} • Semester ${smt} • ${state.madrasah?.tapel || ''}`;
+
+        cachedState = state;
+        cachedStudent = santri;
+        currentSmt = smt;
+
+        renderAllPages(cachedState, cachedStudent, currentSmt);
+        updateTopbarMeta(cachedState, cachedStudent, currentSmt);
         showView('reader-view');
         currentPage = 1;
         updateBookView();
@@ -844,40 +981,305 @@
     }
 
     /*************************************************************************
-     * 6. HITUNG NILAI & RANGKING
+     * 6. HITUNG NILAI, RANGKING & REKAP TAHFIDZ (IDENTIK DENGAN APLIKASI UTAMA)
      *************************************************************************/
     function getActiveSubjects(state) {
+      const kkmMap = (state && state.kkm && typeof state.kkm === 'object') ? state.kkm : {};
       const raw = (state && Array.isArray(state.subjects) && state.subjects.length)
         ? state.subjects
         : (state && Array.isArray(state.mapel) && state.mapel.length)
           ? state.mapel
           : SUBJECTS;
-      return raw.map((sub, idx) => ({
-        id: sub.id || sub.key || sub.kode || ('mapel_' + idx),
-        group: (String(sub.group || sub.kelompok || 'A').toUpperCase().startsWith('B') || /mulok|lokal/i.test(String(sub.group || sub.kelompok || ''))) ? 'B' : 'A',
-        label: sub.label || sub.nama || sub.name || sub.id || ('Mapel ' + (idx + 1)),
-        arab: sub.arab || sub.namaArab || sub.nameAr || '',
-        kkm: (sub.kkm !== undefined && sub.kkm !== '' && !isNaN(Number(sub.kkm))) ? Number(sub.kkm) : 70
-      }));
+      return raw.map((sub, idx) => {
+        const id = sub.id || sub.key || sub.kode || ('mapel_' + idx);
+        const mappedKkm = kkmMap[id];
+        const kkmVal = (!isEmptyScoreVal(mappedKkm) && !isNaN(Number(mappedKkm)))
+          ? Number(mappedKkm)
+          : ((!isEmptyScoreVal(sub.kkm) && !isNaN(Number(sub.kkm))) ? Number(sub.kkm) : 70);
+        return {
+          id,
+          group: (String(sub.group || sub.kelompok || 'A').toUpperCase().startsWith('B') || /mulok|lokal/i.test(String(sub.group || sub.kelompok || ''))) ? 'B' : 'A',
+          label: sub.label || sub.nama || sub.name || id || ('Mapel ' + (idx + 1)),
+          arab: sub.arab || sub.namaArab || sub.nameAr || '',
+          kkm: kkmVal
+        };
+      });
     }
 
-    function computeStudentStats(students, targetSantri, smt, activeSubjects) {
+    function calcFinalScore(student, smt, subjId, weights) {
+      const semKey = String(smt);
+      const raw = student?.grades?.[semKey]?.[subjId]
+        ?? student?.nilai?.[semKey]?.[subjId]
+        ?? student?.scores?.[semKey]?.[subjId];
+      if (raw === undefined || raw === null) return null;
+
+      // Format datar (kompatibilitas lama)
+      if (typeof raw === 'number' || typeof raw === 'string') {
+        if (isEmptyScoreVal(raw)) return null;
+        const n = Number(raw);
+        return isNaN(n) ? null : Math.round(n);
+      }
+
+      // Format objek { tugas, harian, uts, uas, direct } — e-Raport revisi-2
+      if (typeof raw === 'object') {
+        const w = weights || DEFAULT_WEIGHTS;
+        const keys = ['tugas', 'harian', 'uts', 'uas'];
+        const hasAny = keys.some((k) => !isEmptyScoreVal(raw[k]) && !isNaN(Number(raw[k])));
+        if (hasAny) {
+          const sumW = (Number(w.tugas) || 0) + (Number(w.harian) || 0) + (Number(w.uts) || 0) + (Number(w.uas) || 0) || 100;
+          const total = keys.reduce((acc, k) => {
+            const v = isEmptyScoreVal(raw[k]) ? 0 : Number(raw[k]);
+            return acc + ((isNaN(v) ? 0 : v) * Number(w[k] || 0));
+          }, 0);
+          return Math.round(total / sumW);
+        }
+        if (!isEmptyScoreVal(raw.direct) && !isNaN(Number(raw.direct))) {
+          return Math.round(Number(raw.direct));
+        }
+      }
+      return null;
+    }
+
+    function getTotalScore(student, smt, activeSubjects, weights) {
+      const vals = activeSubjects
+        .map((sub) => calcFinalScore(student, smt, sub.id, weights))
+        .filter((v) => v !== null);
+      if (!vals.length) return null;
+      return vals.reduce((acc, v) => acc + v, 0);
+    }
+
+    function getAvgScore(student, smt, activeSubjects, weights) {
+      const vals = activeSubjects
+        .map((sub) => calcFinalScore(student, smt, sub.id, weights))
+        .filter((v) => v !== null);
+      if (!vals.length) return null;
+      return vals.reduce((acc, v) => acc + v, 0) / vals.length;
+    }
+
+    function computeStudentStats(state, targetSantri, smt, activeSubjects) {
       const list = Array.isArray(activeSubjects) && activeSubjects.length ? activeSubjects : SUBJECTS;
-      const getTotal = (s) => {
-        const scores = (s.nilai && s.nilai[smt]) || s.scores?.[smt] || {};
-        return list.reduce((acc, sub) => acc + (Number(scores[sub.id]) || 0), 0);
-      };
-      const sameClass = students.filter(s => (s.kelas || '') === (targetSantri.kelas || ''));
-      const sorted = sameClass.map(s => ({ nis: s.nis, total: getTotal(s) })).sort((a, b) => b.total - a.total);
-      const rankIdx = sorted.findIndex(x => String(x.nis) === String(targetSantri.nis));
-      const total = getTotal(targetSantri);
-      const avg = list.length ? (total / list.length) : 0;
+      const weights = { ...DEFAULT_WEIGHTS, ...(state?.weights || {}) };
+      const defaultTapel = normTapel(state?.madrasah?.tapel || '2026/2027') || '2026/2027';
+      const activeTapel = getStudentTapel(targetSantri, defaultTapel);
+      const students = Array.isArray(state?.students) ? state.students : [];
+
+      const total = getTotalScore(targetSantri, smt, list, weights);
+      const avg = getAvgScore(targetSantri, smt, list, weights);
+
+      let rankStr = '-';
+      if (total !== null) {
+        const peers = students
+          .filter((st) =>
+            getStudentTapel(st, defaultTapel) === activeTapel &&
+            String(st.kelas) === String(targetSantri.kelas) &&
+            getTotalScore(st, smt, list, weights) !== null
+          )
+          .map((st) => ({
+            id: st.id,
+            nis: String(st.nis || '').trim(),
+            total: getTotalScore(st, smt, list, weights)
+          }))
+          .sort((a, b) => b.total - a.total);
+        const idx = peers.findIndex((x) =>
+          (targetSantri.id && x.id === targetSantri.id) || x.nis === String(targetSantri.nis || '').trim()
+        );
+        if (idx >= 0) {
+          rankStr = `Ke-${idx + 1} / ${peers.length}`;
+        }
+      }
+
       return {
+        weights,
         total,
-        avg: avg.toFixed(1),
-        rank: rankIdx >= 0 ? `#${rankIdx + 1} / ${sameClass.length}` : '-',
-        predikat: getPredikat(avg)
+        avg,
+        avgStr: avg !== null ? avg.toFixed(1) : '-',
+        rank: rankStr,
+        predikat: getAkademikPredikat(avg)
       };
+    }
+
+    // Rekap kumulatif e-Tahfidz dari state.tahfidz.logs (identik dengan thz_computeRekap)
+    function computeTahfidzRekap(state, santri) {
+      const thzRoot = (state && state.tahfidz && typeof state.tahfidz === 'object') ? state.tahfidz : {};
+      const weights = { ...DEFAULT_THZ_WEIGHTS, ...(thzRoot.weights || {}) };
+      const weightSum = (Number(weights.kelancaran) || 0) + (Number(weights.tajwid) || 0)
+        + (Number(weights.murajaah) || 0) + (Number(weights.adab) || 0) || 100;
+
+      const allLogs = Array.isArray(thzRoot.logs) ? thzRoot.logs : [];
+      const logs = allLogs.filter((l) =>
+        (santri.id && l.santriId === santri.id) ||
+        (santri.nis && l.santriId === santri.nis)
+      );
+
+      const surahStatus = {};
+      if (logs.length) {
+        logs.forEach((l) => {
+          const key = String(l.surat || '').trim().toLowerCase();
+          if (!key) return;
+          const prev = surahStatus[key];
+          const nextStatus = (prev && prev.status === 'Tuntas') || l.status === 'Tuntas' ? 'Tuntas' : 'Proses';
+          if (!prev || String(l.tanggal || '') >= String(prev.lastDate || '')) {
+            surahStatus[key] = {
+              surat: l.surat,
+              status: nextStatus,
+              lastDate: l.tanggal || '',
+              lastAyat: l.ayat || '',
+              inJuz30: Boolean(THZ_SURAH_MAP[key])
+            };
+          } else {
+            prev.status = nextStatus;
+          }
+        });
+
+        const juz30Tuntas = [];
+        const juz30Proses = [];
+        let totalAyatTuntas = 0;
+
+        THZ_JUZ30_SURAHS.forEach((sr) => {
+          const st = surahStatus[sr.latin.toLowerCase()];
+          if (st) {
+            if (st.status === 'Tuntas') {
+              juz30Tuntas.push(sr.latin);
+              totalAyatTuntas += sr.ayat;
+            } else {
+              juz30Proses.push(sr.latin);
+            }
+          }
+        });
+
+        const extraSurahs = Object.values(surahStatus).filter((st) => !st.inJuz30);
+        const sortedAsc = logs.slice().sort((a, b) => (
+          a.tanggal === b.tanggal
+            ? String(a.id || '').localeCompare(String(b.id || ''))
+            : String(a.tanggal || '').localeCompare(String(b.tanggal || ''))
+        ));
+        const lastLog = sortedAsc[sortedAsc.length - 1];
+
+        const avg = (field) => Math.round((logs.reduce((acc, r) => acc + (Number(r[field]) || 0), 0) / logs.length) * 10) / 10;
+        const kAvg = avg('kelancaran');
+        const tAvg = avg('tajwid');
+        const mAvg = avg('murajaah');
+        const aAvg = avg('adab');
+        const nilaiKualitas = Math.round(
+          ((kAvg * Number(weights.kelancaran || 0))
+            + (tAvg * Number(weights.tajwid || 0))
+            + (mAvg * Number(weights.murajaah || 0))
+            + (aAvg * Number(weights.adab || 0))) / weightSum
+        );
+        const predikat = thz_getPredikat(nilaiKualitas);
+
+        let narasi = `Alhamdulillah, telah menuntaskan ${juz30Tuntas.length} surat Juz 30 (${totalAyatTuntas} ayat) sesuai ritme kemampuannya dengan kualitas ${predikat.id.toLowerCase()}.`;
+        if (juz30Proses.length) {
+          narasi += ` Saat ini sedang melancarkan ${juz30Proses.join(', ')}.`;
+        } else {
+          narasi += ` Terus istiqamah muraja'ah untuk memperkuat hafalan.`;
+        }
+        if (extraSurahs.length) {
+          narasi += ` Juga memiliki catatan di luar Juz 30: ${extraSurahs.map((e) => e.surat).join(', ')}.`;
+        }
+
+        return {
+          weights,
+          totalSetoran: logs.length,
+          surahStatus,
+          tuntasCount: juz30Tuntas.length,
+          tuntasAyat: totalAyatTuntas,
+          prosesList: juz30Proses,
+          extraSurahs,
+          lastSurat: lastLog ? (lastLog.surat || '-') : '-',
+          lastDate: lastLog ? (lastLog.tanggal || '-') : '-',
+          kAvg, tAvg, mAvg, aAvg,
+          nilaiKualitas,
+          predikat,
+          narasi
+        };
+      }
+
+      // Fallback kompatibilitas jika data lama memakai s.tahfidz
+      const legacy = (santri && santri.tahfidz && typeof santri.tahfidz === 'object') ? santri.tahfidz : null;
+      if (legacy && (legacy.surat || legacy.progress)) {
+        const map = legacy.surat || legacy.progress || {};
+        let tuntasCount = 0;
+        let totalAyatTuntas = 0;
+        const prosesList = [];
+        THZ_JUZ30_SURAHS.forEach((sr) => {
+          const raw = map[sr.no] ?? map[sr.latin] ?? '';
+          const str = String(raw || '').trim();
+          if (!str) return;
+          const isDone = /tuntas|lulus|selesai|mumtaz|jayyid|^1$/i.test(str);
+          surahStatus[sr.latin.toLowerCase()] = {
+            surat: sr.latin,
+            status: isDone ? 'Tuntas' : 'Proses',
+            lastDate: '',
+            lastAyat: '',
+            inJuz30: true
+          };
+          if (isDone) { tuntasCount++; totalAyatTuntas += sr.ayat; }
+          else prosesList.push(sr.latin);
+        });
+        const qual = legacy.kualitas || {};
+        return {
+          weights,
+          totalSetoran: tuntasCount + prosesList.length,
+          surahStatus,
+          tuntasCount,
+          tuntasAyat: totalAyatTuntas,
+          prosesList,
+          extraSurahs: [],
+          lastSurat: '-',
+          lastDate: '-',
+          kAvg: qual.kelancaran !== undefined ? Number(qual.kelancaran) : null,
+          tAvg: qual.tajwid !== undefined ? Number(qual.tajwid) : null,
+          mAvg: qual.murajaah !== undefined ? Number(qual.murajaah) : null,
+          aAvg: qual.adab !== undefined ? Number(qual.adab) : null,
+          nilaiKualitas: null,
+          predikat: thz_getPredikat(null),
+          narasi: legacy.catatan || 'Tetap istiqamah murajaah di rumah bersama orang tua.'
+        };
+      }
+
+      return {
+        weights,
+        totalSetoran: 0,
+        surahStatus,
+        tuntasCount: 0,
+        tuntasAyat: 0,
+        prosesList: [],
+        extraSurahs: [],
+        lastSurat: '-',
+        lastDate: '-',
+        kAvg: null, tAvg: null, mAvg: null, aAvg: null,
+        nilaiKualitas: null,
+        predikat: thz_getPredikat(null),
+        narasi: 'Belum ada setoran tercatat untuk santri ini.'
+      };
+    }
+
+    function findWaliKelas(state, santri) {
+      const kelasKey = String(santri?.kelas || '').trim();
+      if (Array.isArray(state?.teachers) && kelasKey && kelasKey !== '-') {
+        const found = state.teachers.find((tr) => String(tr?.kelas || '').trim() === kelasKey);
+        if (found) return { nama: String(found.nama || '').trim(), nip: String(found.nip || '').trim() };
+      }
+      const m = state?.madrasah || {};
+      const kelasObj = Array.isArray(state?.classes)
+        ? state.classes.find(c => String(c.nama || c.name || c.id || '').trim() === kelasKey)
+        : (Array.isArray(state?.kelasList)
+          ? state.kelasList.find(c => String(c.nama || c.name || c.id || '').trim() === kelasKey)
+          : null);
+      const waliMap = (m.waliKelasMap && typeof m.waliKelasMap === 'object') ? m.waliKelasMap
+        : (state?.waliKelas && typeof state.waliKelas === 'object' && !Array.isArray(state.waliKelas)) ? state.waliKelas
+        : (state?.waliKelasMap && typeof state.waliKelasMap === 'object') ? state.waliKelasMap
+        : null;
+      const waliFromMap = waliMap ? (waliMap[kelasKey] || waliMap['Kelas ' + kelasKey] || waliMap[kelasKey.replace(/^kelas\s+/i, '')] || '') : '';
+      const nama = String(
+        santri?.waliKelas || santri?.wali_kelas || santri?.walikelas || santri?.namaWaliKelas ||
+        (kelasObj && (kelasObj.waliKelas || kelasObj.wali_kelas || kelasObj.walikelas || kelasObj.wali)) ||
+        waliFromMap ||
+        m.waliKelas || m.wali_kelas || m.walikelas || m.namaWaliKelas ||
+        ''
+      ).trim();
+      return { nama, nip: '' };
     }
 
     /*************************************************************************
@@ -885,20 +1287,33 @@
      *************************************************************************/
     function renderAllPages(state, s, smt) {
       const m = state.madrasah || {};
-      const namaYayasan = m.yayasan || 'YAYASAN PENDIDIKAN ISLAM AR-RASYID';
-      const namaLembaga = m.nama || 'MDTU AR-RASYID';
+      const t = state.texts || {};
+      const semKey = String(smt);
+      const namaYayasan = m.yayasan || 'YAYASAN AR-RASYID CIREBON';
+      const namaLembaga = getNamaLembaga(state);
+      const labelNsd = t.labelNomorStatistik || 'NSDT';
+      const nsdt = String(m.nsdt || '').trim();
       const alamat = m.alamat || 'Bojong Wetan, Jamblang, Cirebon';
-      const tapel = m.tapel || '2026/2027';
+      const defaultTapel = normTapel(m.tapel || '2026/2027') || '2026/2027';
+      const tapel = getStudentTapel(s, defaultTapel);
       const smtLabel = smt === 2 ? '2 (Genap)' : '1 (Ganjil)';
       const logoSrc = m.logo || m.logoUrl || '';
+      const kopLembagaLine = nsdt ? `${esc(namaLembaga)} • ${esc(labelNsd)}: ${esc(nsdt)}` : esc(namaLembaga);
 
-      const scores = (s.nilai && s.nilai[smt]) || s.scores?.[smt] || {};
-      const kepribadian = (s.kepribadian && s.kepribadian[smt]) || s.personality?.[smt] || {};
-      const absen = (s.absensi && s.absensi[smt]) || s.attendance?.[smt] || { sakit: 0, izin: 0, alpa: 0 };
-      const catatanWali = (s.catatan && s.catatan[smt]) || s.notes?.[smt] || 'Terus tingkatkan semangat belajar, kedisiplinan, dan akhlakul karimah.';
-      const keputusan = s.keputusan || (smt === 2 ? 'Naik ke kelas berikutnya' : '');
+      const kepribadian = (s.kepribadian && s.kepribadian[semKey]) || s.personality?.[semKey] || {};
+      const absen = (s.absensi && s.absensi[semKey]) || s.attendance?.[semKey] || { sakit: 0, izin: 0, alpa: 0 };
+      const totalAbs = (Number(absen.sakit) || 0) + (Number(absen.izin) || 0) + (Number(absen.alpa) || 0);
+      const catatanWali = (s.catatan && s.catatan[semKey]) || s.notes?.[semKey] || '-';
+      const fallbackKeputusan = /^\d+$/.test(String(s.kelas || '').trim())
+        ? (String(s.kelas).trim() === '4'
+          ? `LULUS dari ${namaLembaga}`
+          : `Naik ke Kelas ${Number(s.kelas) + 1}`)
+        : 'Naik ke kelas berikutnya';
+      const keputusan = s.keputusan || (smt === 2 ? fallbackKeputusan : '');
+
       const activeSubjects = getActiveSubjects(state);
-      const stats = computeStudentStats(state.students || [], s, smt, activeSubjects);
+      const stats = computeStudentStats(state, s, smt, activeSubjects);
+      const thzRekap = computeTahfidzRekap(state, s);
 
       // ----- HALAMAN 1: SAMPUL -----
       document.getElementById('page-1').innerHTML = `
@@ -911,7 +1326,7 @@
           <div>
             <div class="cover-yayasan">${esc(namaYayasan)}</div>
             <div class="cover-lembaga">${esc(namaLembaga)}</div>
-            <div class="cover-alamat">${esc(alamat)}</div>
+            <div class="cover-alamat">${esc(alamat)}${nsdt ? `<br/>${esc(labelNsd)}: ${esc(nsdt)}` : ''}</div>
           </div>
 
           <div>
@@ -928,7 +1343,7 @@
           <div class="cover-id-card">
             <div class="cover-id-row"><span class="lbl">Nama Santri</span><span class="val">${esc(s.nama || '-')}</span></div>
             <div class="cover-id-row"><span class="lbl">NIS</span><span class="val">${esc(s.nis || '-')}</span></div>
-            <div class="cover-id-row"><span class="lbl">Kelas</span><span class="val">${esc(s.kelas || '-')}</span></div>
+            <div class="cover-id-row"><span class="lbl">Kelas</span><span class="val">${s.kelas ? `Kelas ${esc(s.kelas)}` : '-'}</span></div>
             <div class="cover-id-row"><span class="lbl">Tahun Pelajaran</span><span class="val">${esc(tapel)}</span></div>
             <div class="cover-id-row"><span class="lbl">Semester</span><span class="val">${esc(smtLabel)}</span></div>
           </div>
@@ -939,17 +1354,33 @@
 
       // ----- HALAMAN 2: BIODATA / BUKU INDUK -----
       const foto = s.foto || s.photo || '';
+      const jkLabel = s.jk === 'P' ? 'Perempuan' : (s.jk === 'L' ? 'Laki-laki' : (s.jk || s.jenisKelamin || '-'));
+      const ttlLabel = [s.tempatLahir, s.tglLahir].filter(Boolean).join(', ') || s.ttl || '-';
+      const alamatSantri = s.alamatOrtu || s.alamat || '-';
+      const namaAyahRaw = s.ortu || s.namaAyah || s.ayah || '';
+      const namaAyahDisplay = namaAyahRaw
+        ? (s.statusAyah && s.statusAyah !== 'Masih Hidup' ? `${namaAyahRaw} (${s.statusAyah})` : namaAyahRaw)
+        : '-';
+      const namaIbuRaw = s.namaIbu || s.ibu || '';
+      const namaIbuDisplay = namaIbuRaw
+        ? (s.statusIbu && s.statusIbu !== 'Masih Hidup' ? `${namaIbuRaw} (${s.statusIbu})` : namaIbuRaw)
+        : '-';
+      const pekerjaanAyah = s.pekerjaanOrtu || s.pekerjaanAyah || '-';
+      const pekerjaanIbu = s.pekerjaanIbu || '-';
+      const namaWali = s.namaWali || s.ortu || '-';
+      const noHp = s.noHp || s.telepon || '-';
+
       document.getElementById('page-2').innerHTML = `
         <div class="kop-text">
           <div class="k-yayasan">${esc(namaYayasan)}</div>
-          <div class="k-lembaga">${esc(namaLembaga)}</div>
+          <div class="k-lembaga">${kopLembagaLine}</div>
           <div class="k-alamat">${esc(alamat)}</div>
           <div class="k-judul">BIODATA &amp; BUKU INDUK SANTRI</div>
         </div>
 
         <div class="bio-header">
           ${foto
-            ? `<img src="${esc(foto)}" alt="Foto Santri" class="bio-photo" />`
+            ? `<img src="${esc(foto)}" alt="Foto Santri" class="bio-photo" onerror="this.style.display='none'" />`
             : `<div class="bio-photo">Pas Foto<br/>3 x 4</div>`}
           <div style="flex:1;">
             <div style="font-size:14px;font-weight:800;color:var(--emerald-950);">${esc(s.nama || '-')}</div>
@@ -963,22 +1394,22 @@
           <tr><td>Nama Lengkap</td><td>:</td><td>${esc(s.nama || '-')}</td></tr>
           <tr><td>Nomor Induk Santri (NIS)</td><td>:</td><td>${esc(s.nis || '-')}</td></tr>
           <tr><td>NISN</td><td>:</td><td>${esc(s.nisn || '-')}</td></tr>
-          <tr><td>Jenis Kelamin</td><td>:</td><td>${esc(s.jk || s.jenisKelamin || '-')}</td></tr>
-          <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>${esc([s.tempatLahir, s.tglLahir].filter(Boolean).join(', ') || s.ttl || '-')}</td></tr>
+          <tr><td>Jenis Kelamin</td><td>:</td><td>${esc(jkLabel)}</td></tr>
+          <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>${esc(ttlLabel)}</td></tr>
           <tr><td>Agama</td><td>:</td><td>${esc(s.agama || 'Islam')}</td></tr>
           <tr><td>Status dalam Keluarga</td><td>:</td><td>${esc(s.statusKeluarga || 'Anak Kandung')}</td></tr>
           <tr><td>Anak Ke-</td><td>:</td><td>${esc(s.anakKe || '-')}</td></tr>
-          <tr><td>Alamat Lengkap</td><td>:</td><td>${esc(s.alamat || '-')}</td></tr>
+          <tr><td>Alamat Lengkap</td><td>:</td><td>${esc(alamatSantri)}</td></tr>
         </table>
 
         <div class="section-band">II. Identitas Orang Tua / Wali</div>
         <table class="bio-table">
-          <tr><td>Nama Ayah</td><td>:</td><td>${esc(s.namaAyah || s.ayah || '-')}</td></tr>
-          <tr><td>Pekerjaan Ayah</td><td>:</td><td>${esc(s.pekerjaanAyah || '-')}</td></tr>
-          <tr><td>Nama Ibu</td><td>:</td><td>${esc(s.namaIbu || s.ibu || '-')}</td></tr>
-          <tr><td>Pekerjaan Ibu</td><td>:</td><td>${esc(s.pekerjaanIbu || '-')}</td></tr>
-          <tr><td>No. Telepon / WA</td><td>:</td><td>${esc(s.telepon || s.noHp || '-')}</td></tr>
-          <tr><td>Nama Wali (jika ada)</td><td>:</td><td>${esc(s.namaWali || '-')}</td></tr>
+          <tr><td>Nama Ayah</td><td>:</td><td>${esc(namaAyahDisplay)}</td></tr>
+          <tr><td>Pekerjaan Ayah</td><td>:</td><td>${esc(pekerjaanAyah)}</td></tr>
+          <tr><td>Nama Ibu</td><td>:</td><td>${esc(namaIbuDisplay)}</td></tr>
+          <tr><td>Pekerjaan Ibu</td><td>:</td><td>${esc(pekerjaanIbu)}</td></tr>
+          <tr><td>No. Telepon / WA</td><td>:</td><td>${esc(noHp)}</td></tr>
+          <tr><td>Nama Wali (jika ada)</td><td>:</td><td>${esc(namaWali)}</td></tr>
           <tr><td>Tanggal Diterima</td><td>:</td><td>${esc(s.tglMasuk || '-')}</td></tr>
         </table>
 
@@ -987,15 +1418,16 @@
 
       // ----- HALAMAN 3: RAPORT UMUM -----
       const renderRows = (group) => activeSubjects.filter(sub => sub.group === group).map((sub, i) => {
-        const val = scores[sub.id] !== undefined && scores[sub.id] !== '' ? Number(scores[sub.id]) : null;
+        const val = calcFinalScore(s, smt, sub.id, stats.weights);
         const isLow = val !== null && val < sub.kkm;
+        const pred = val !== null ? getAkademikPredikat(val).label : '-';
         return `
           <tr>
             <td class="center">${i + 1}</td>
-            <td>${esc(sub.label)} <span class="font-arab" style="float:right;color:var(--slate-500);font-size:11px;">${sub.arab}</span></td>
+            <td>${esc(sub.label)} <span class="font-arab" style="float:right;color:var(--slate-500);font-size:11px;">${esc(sub.arab)}</span></td>
             <td class="center">${sub.kkm}</td>
             <td class="center ${isLow ? 'nilai-kurang' : ''}">${val !== null ? val : '-'}</td>
-            <td class="center">${val !== null ? getPredikat(val) : '-'}</td>
+            <td class="center" style="font-size:8.6px;font-weight:700;">${esc(pred)}</td>
           </tr>
         `;
       }).join('');
@@ -1003,7 +1435,7 @@
       document.getElementById('page-3').innerHTML = `
         <div class="kop-text">
           <div class="k-yayasan">${esc(namaYayasan)}</div>
-          <div class="k-lembaga">${esc(namaLembaga)}</div>
+          <div class="k-lembaga">${kopLembagaLine}</div>
           <div class="k-alamat">${esc(alamat)}</div>
           <div class="k-judul">LAPORAN HASIL BELAJAR (RAPORT UMUM)</div>
         </div>
@@ -1014,21 +1446,26 @@
         </div>
 
         <div class="summary-grid">
-          <div class="sum-card"><div class="s-lbl">Total Nilai</div><div class="s-val">${stats.total}</div></div>
-          <div class="sum-card"><div class="s-lbl">Rata-Rata</div><div class="s-val">${stats.avg}</div></div>
-          <div class="sum-card amber"><div class="s-lbl">Rangking</div><div class="s-val">${stats.rank}</div></div>
-          <div class="sum-card"><div class="s-lbl">Predikat</div><div class="s-val">${stats.predikat}</div></div>
+          <div class="sum-card"><div class="s-lbl">Total Nilai</div><div class="s-val">${stats.total !== null ? stats.total : '-'}</div></div>
+          <div class="sum-card"><div class="s-lbl">Rata-Rata</div><div class="s-val">${stats.avgStr}</div></div>
+          <div class="sum-card amber"><div class="s-lbl">Rangking</div><div class="s-val" style="font-size:11.5px;">${esc(stats.rank)}</div></div>
+          <div class="sum-card"><div class="s-lbl">Predikat</div><div class="s-val" style="font-size:11px;">${esc(stats.predikat.label)}</div></div>
         </div>
 
         <table class="raport-table">
           <thead>
-            <tr><th style="width:26px;">No</th><th>Mata Pelajaran</th><th style="width:36px;">KKM</th><th style="width:42px;">Nilai</th><th style="width:46px;">Pred.</th></tr>
+            <tr><th style="width:24px;">No</th><th>Mata Pelajaran</th><th style="width:34px;">KKM</th><th style="width:38px;">Nilai</th><th style="width:60px;">Predikat</th></tr>
           </thead>
           <tbody>
             <tr class="group-row"><td colspan="5">I. Kelompok A — Mata Pelajaran Utama</td></tr>
             ${renderRows('A')}
             <tr class="group-row"><td colspan="5">II. Kelompok B — Muatan Lokal (Mulok)</td></tr>
             ${renderRows('B')}
+            <tr class="total-row">
+              <td colspan="3" style="text-align:right;padding-right:8px;">JUMLAH NILAI</td>
+              <td class="center">${stats.total !== null ? stats.total : '-'}</td>
+              <td class="center">${esc(stats.predikat.label)}</td>
+            </tr>
           </tbody>
         </table>
 
@@ -1036,9 +1473,9 @@
           <table class="raport-table" style="margin-bottom:0;">
             <thead><tr><th colspan="2">III. Kepribadian</th></tr></thead>
             <tbody>
-              <tr><td>Kelakuan</td><td class="center" style="width:46px;font-weight:700;">${esc(kepribadian.kelakuan || 'B')}</td></tr>
-              <tr><td>Kerajinan</td><td class="center" style="font-weight:700;">${esc(kepribadian.kerajinan || 'B')}</td></tr>
-              <tr><td>Kerapihan</td><td class="center" style="font-weight:700;">${esc(kepribadian.kerapihan || 'B')}</td></tr>
+              <tr><td>Kelakuan</td><td class="center" style="width:42px;font-weight:700;">${esc(kepribadian.kelakuan || '-')}</td></tr>
+              <tr><td>Kerajinan</td><td class="center" style="font-weight:700;">${esc(kepribadian.kerajinan || '-')}</td></tr>
+              <tr><td>Kerapihan</td><td class="center" style="font-weight:700;">${esc(kepribadian.kerapihan || '-')}</td></tr>
             </tbody>
           </table>
           <table class="raport-table" style="margin-bottom:0;">
@@ -1046,7 +1483,8 @@
             <tbody>
               <tr><td>Sakit</td><td class="center" style="width:52px;">${Number(absen.sakit || 0)} hari</td></tr>
               <tr><td>Izin</td><td class="center">${Number(absen.izin || 0)} hari</td></tr>
-              <tr><td>Tanpa Keterangan</td><td class="center">${Number(absen.alpa || 0)} hari</td></tr>
+              <tr><td>Tanpa Ket.</td><td class="center">${Number(absen.alpa || 0)} hari</td></tr>
+              <tr class="total-row"><td>Total</td><td class="center">${totalAbs} hari</td></tr>
             </tbody>
           </table>
         </div>
@@ -1063,136 +1501,177 @@
         <div class="page-num-foot"><span>${esc(namaLembaga)}</span><span>Halaman 3 dari 5</span></div>
       `;
 
-      // ----- HALAMAN 4: RAPORT TAHFIDZ -----
-      const thzData = s.tahfidz || {};
-      const thzSurat = thzData.surat || thzData.progress || {};
-      const thzKualitas = thzData.kualitas || {};
-      const selesaiCount = SURAT_JUZ_30.filter(sr => {
-        const st = (thzSurat[sr.no] || thzSurat[sr.nama] || '').toString().toLowerCase();
-        return st === 'lulus' || st === 'selesai' || st === 'mumtaz' || st === 'jayyid' || st === '1';
-      }).length;
-
+      // ----- HALAMAN 4: RAPORT TAHFIDZ (e-Tahfidz Mandiri — Tanpa KKM) -----
       const buildSuratRows = (list) => list.map(sr => {
-        const raw = thzSurat[sr.no] || thzSurat[sr.nama] || '-';
-        const isDone = /lulus|selesai|mumtaz|jayyid|baik/i.test(String(raw));
+        const info = thzRekap.surahStatus[sr.latin.toLowerCase()];
+        const statusText = info ? (info.status === 'Tuntas' ? '✓ Tuntas' : '● Proses') : '-';
+        const statusCls = info ? (info.status === 'Tuntas' ? 'badge-lulus' : 'badge-proses') : 'badge-empty';
         return `
           <tr>
-            <td style="text-align:center;width:22px;">${sr.no}</td>
-            <td>${sr.nama}</td>
-            <td style="text-align:center;width:24px;">${sr.ayat}</td>
-            <td style="text-align:center;width:44px;" class="${isDone ? 'badge-lulus' : 'badge-proses'}">${esc(raw)}</td>
+            <td style="text-align:center;width:21px;">${sr.no}</td>
+            <td>${esc(sr.latin)}</td>
+            <td style="text-align:center;width:22px;">${sr.ayat}</td>
+            <td style="text-align:center;width:46px;" class="${statusCls}">${statusText}</td>
           </tr>
         `;
       }).join('');
 
+      const catatanTahfidz = s.catatanRaporTahfidz || s.catatanRapor || thzRekap.narasi;
+      const thzW = thzRekap.weights;
+
       document.getElementById('page-4').innerHTML = `
         <div class="kop-text">
           <div class="k-yayasan">${esc(namaYayasan)}</div>
-          <div class="k-lembaga">${esc(namaLembaga)}</div>
+          <div class="k-lembaga">${kopLembagaLine}</div>
           <div class="k-alamat">${esc(alamat)}</div>
-          <div class="k-judul">LAPORAN PROGRES TAHFIDZ JUZ 30</div>
+          <div class="k-judul">LAPORAN CAPAIAN TAHFIDZ JUZ 30</div>
+        </div>
+
+        <div class="thz-meta">
+          <div><strong>Halaqah:</strong> ${esc(s.halaqah || '-')}</div>
+          <div><strong>Musyrif:</strong> ${esc(s.musyrif || '-')}</div>
+          <div><strong>Terakhir:</strong> ${esc(thzRekap.lastSurat)}</div>
         </div>
 
         <div class="thz-stats">
-          <div class="sum-card"><div class="s-lbl">Capaian</div><div class="s-val" style="font-size:12.5px;">${selesaiCount}/37</div></div>
-          <div class="sum-card amber"><div class="s-lbl">Kelancaran</div><div class="s-val" style="font-size:12.5px;">${esc(thzKualitas.kelancaran || '-')}</div></div>
-          <div class="sum-card"><div class="s-lbl">Tajwid</div><div class="s-val" style="font-size:12.5px;">${esc(thzKualitas.tajwid || '-')}</div></div>
-          <div class="sum-card"><div class="s-lbl">Makhraj</div><div class="s-val" style="font-size:12.5px;">${esc(thzKualitas.makhraj || '-')}</div></div>
+          <div class="sum-card"><div class="s-lbl">Tuntas</div><div class="s-val" style="font-size:12px;">${thzRekap.tuntasCount}/37</div></div>
+          <div class="sum-card"><div class="s-lbl">Total Ayat</div><div class="s-val" style="font-size:12px;">${thzRekap.tuntasAyat}</div></div>
+          <div class="sum-card amber"><div class="s-lbl">Skor Kualitas</div><div class="s-val" style="font-size:12px;">${thzRekap.nilaiKualitas !== null ? thzRekap.nilaiKualitas : '-'}</div></div>
+          <div class="sum-card"><div class="s-lbl">Predikat</div><div class="s-val" style="font-size:10px;line-height:1.15;">${esc(thzRekap.predikat.arab)}</div></div>
         </div>
+
+        <table class="thz-aspects">
+          <thead>
+            <tr>
+              <th>Kelancaran (${Number(thzW.kelancaran || 0)}%)</th>
+              <th>Tajwid (${Number(thzW.tajwid || 0)}%)</th>
+              <th>Muraja'ah (${Number(thzW.murajaah || 0)}%)</th>
+              <th>Adab (${Number(thzW.adab || 0)}%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>${thzRekap.kAvg !== null ? thzRekap.kAvg.toFixed(1) : '-'}</strong></td>
+              <td><strong>${thzRekap.tAvg !== null ? thzRekap.tAvg.toFixed(1) : '-'}</strong></td>
+              <td><strong>${thzRekap.mAvg !== null ? thzRekap.mAvg.toFixed(1) : '-'}</strong></td>
+              <td><strong>${thzRekap.aAvg !== null ? thzRekap.aAvg.toFixed(1) : '-'}</strong></td>
+            </tr>
+          </tbody>
+        </table>
 
         <div class="thz-two-col">
           <table class="thz-table">
-            <thead><tr><th>No</th><th>Surat</th><th>Ayat</th><th>Status</th></tr></thead>
-            <tbody>${buildSuratRows(SURAT_JUZ_30.slice(0, 19))}</tbody>
+            <thead><tr><th>No</th><th>Surat</th><th>Ay</th><th>Status</th></tr></thead>
+            <tbody>${buildSuratRows(THZ_JUZ30_SURAHS.slice(0, 19))}</tbody>
           </table>
           <table class="thz-table">
-            <thead><tr><th>No</th><th>Surat</th><th>Ayat</th><th>Status</th></tr></thead>
-            <tbody>${buildSuratRows(SURAT_JUZ_30.slice(19))}</tbody>
+            <thead><tr><th>No</th><th>Surat</th><th>Ay</th><th>Status</th></tr></thead>
+            <tbody>${buildSuratRows(THZ_JUZ30_SURAHS.slice(19))}</tbody>
           </table>
         </div>
 
-        <div class="note-box" style="margin-top:8px;">
-          <strong>Catatan Musyrif Tahfidz:</strong><br/>${esc(thzData.catatan || 'Tetap istiqomah murajaah di rumah bersama orang tua.')}
+        ${thzRekap.extraSurahs.length ? `
+        <div class="thz-extra">
+          <strong>Luar Juz 30:</strong> ${esc(thzRekap.extraSurahs.map(e => `${e.surat} (${e.status})`).join(', '))}
+        </div>` : ''}
+
+        <div class="note-box" style="margin-top:6px;">
+          <strong>Catatan Apresiasi Musyrif:</strong><br/>${esc(catatanTahfidz)}
         </div>
 
-        <div class="page-num-foot"><span>${esc(namaLembaga)}</span><span>Halaman 4 dari 5</span></div>
+        <div class="page-num-foot"><span>${esc(namaLembaga)} • Progres Kumulatif Lintas Semester</span><span>Halaman 4 dari 5</span></div>
       `;
 
       // ----- HALAMAN 5: PENUTUP & PENGESAHAN -----
-      const kota = m.kota || 'Cirebon';
-      const tglCetak = m.tglRaport || new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-      const kepsek = m.kepsek || m.kepala || 'Kepala Madrasah';
-      // Cari nama Wali Kelas secara menyeluruh dari data santri, data kelas, maupun pengaturan madrasah
-      const kelasKey = String(s.kelas || '').trim();
-      const kelasObj = (state.classes && Array.isArray(state.classes))
-        ? state.classes.find(c => String(c.nama || c.name || c.id || '').trim() === kelasKey)
-        : (state.kelasList && Array.isArray(state.kelasList))
-          ? state.kelasList.find(c => String(c.nama || c.name || c.id || '').trim() === kelasKey)
-          : null;
-      const waliMap = (m.waliKelasMap && typeof m.waliKelasMap === 'object') ? m.waliKelasMap
-        : (state.waliKelas && typeof state.waliKelas === 'object' && !Array.isArray(state.waliKelas)) ? state.waliKelas
-        : (state.waliKelasMap && typeof state.waliKelasMap === 'object') ? state.waliKelasMap
-        : null;
-      const waliFromMap = waliMap ? (waliMap[kelasKey] || waliMap['Kelas ' + kelasKey] || waliMap[kelasKey.replace(/^kelas\s+/i, '')] || '') : '';
-      const waliKelas = String(
-        s.waliKelas || s.wali_kelas || s.walikelas || s.namaWaliKelas ||
-        (kelasObj && (kelasObj.waliKelas || kelasObj.wali_kelas || kelasObj.walikelas || kelasObj.wali)) ||
-        waliFromMap ||
-        m.waliKelas || m.wali_kelas || m.walikelas || m.namaWaliKelas ||
-        ''
-      ).trim();
+      const kota = m.kabupaten || m.kota || 'Cirebon';
+      const rawTgl = (smt === 2 ? (m.tglSem2 || m.tglRaport) : (m.tglSem1 || m.tglRaport))
+        || new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const tglLine = String(rawTgl).toLowerCase().includes(String(kota).toLowerCase())
+        ? String(rawTgl)
+        : `${kota}, ${rawTgl}`;
 
+      const kepsek = m.kepala || m.kepsek || 'Kepala Madrasah';
+      const nipKepala = String(m.nipKepala || '').trim();
+      const waliObj = findWaliKelas(state, s);
+      const waliKelas = waliObj.nama;
+      const waliNip = waliObj.nip;
+      const legacyThz = (s.tahfidz && typeof s.tahfidz === 'object') ? s.tahfidz : {};
       const musyrif = String(
-        thzData.musyrif || thzData.namaMusyrif || thzData.pembimbing ||
         s.musyrif || s.musyrifTahfidz ||
+        legacyThz.musyrif || legacyThz.namaMusyrif || legacyThz.pembimbing ||
         m.musyrif || m.musyrifTahfidz || m.namaMusyrif ||
         ''
       ).trim();
-      const ortu = s.namaAyah || s.namaWali || s.ayah || 'Orang Tua / Wali';
+      const ortu = s.ortu || s.namaAyah || s.namaWali || s.ayah || 'Orang Tua / Wali';
 
       document.getElementById('page-5').innerHTML = `
         <div class="kop-text">
           <div class="k-yayasan">${esc(namaYayasan)}</div>
-          <div class="k-lembaga">${esc(namaLembaga)}</div>
+          <div class="k-lembaga">${kopLembagaLine}</div>
           <div class="k-alamat">${esc(alamat)}</div>
           <div class="k-judul">PENGESAHAN &amp; PENUTUP</div>
         </div>
 
-        <div style="text-align:right;font-size:10.5px;margin-bottom:8px;color:var(--slate-700);">
-          ${esc(kota)}, ${esc(tglCetak)}
+        <div style="text-align:right;font-size:10.5px;margin-bottom:4px;color:var(--slate-700);">
+          ${esc(tglLine)}
         </div>
 
         <div class="ttd-grid">
           <div class="ttd-box">
             <div>Mengetahui,<br/><strong>Orang Tua / Wali Santri</strong></div>
             <div class="ttd-space"></div>
-            <div class="ttd-name">${esc(ortu)}</div>
+            <div>
+              <div class="ttd-name">${esc(ortu)}</div>
+              <div class="ttd-nip">&nbsp;</div>
+            </div>
           </div>
           <div class="ttd-box">
-            <div>&nbsp;<br/><strong>Wali Kelas</strong></div>
+            <div>&nbsp;<br/><strong>Wali Kelas${s.kelas ? ` ${esc(s.kelas)}` : ''}</strong></div>
             <div class="ttd-space">${m.ttdWali ? `<img src="${esc(m.ttdWali)}" alt="TTD Wali" />` : ''}</div>
-            <div class="ttd-name">${waliKelas ? esc(waliKelas) : '&nbsp;'}</div>
+            <div>
+              <div class="ttd-name">${waliKelas ? esc(waliKelas) : '_____________________'}</div>
+              <div class="ttd-nip">${waliNip && waliNip !== '-' ? `NIP/NIY: ${esc(waliNip)}` : '&nbsp;'}</div>
+            </div>
           </div>
           <div class="ttd-box">
             <div>Pembimbing,<br/><strong>Musyrif Tahfidz</strong></div>
             <div class="ttd-space">${m.ttdMusyrif ? `<img src="${esc(m.ttdMusyrif)}" alt="TTD Musyrif" />` : ''}</div>
-            <div class="ttd-name">${musyrif ? esc(musyrif) : '&nbsp;'}</div>
+            <div>
+              <div class="ttd-name">${musyrif ? esc(musyrif) : '_____________________'}</div>
+              <div class="ttd-nip">${s.halaqah ? esc(s.halaqah) : '&nbsp;'}</div>
+            </div>
           </div>
           <div class="ttd-box">
             <div>Mengesahkan,<br/><strong>Kepala Madrasah</strong></div>
             <div class="ttd-space">${m.ttdKepsek ? `<img src="${esc(m.ttdKepsek)}" alt="TTD Kepsek" />` : ''}</div>
-            <div class="ttd-name">${esc(kepsek)}</div>
+            <div>
+              <div class="ttd-name">${esc(kepsek)}</div>
+              <div class="ttd-nip">${nipKepala && nipKepala !== '-' ? `NIP/NIY: ${esc(nipKepala)}` : '&nbsp;'}</div>
+            </div>
           </div>
         </div>
 
-        <div class="section-band">Keterangan Skala Nilai</div>
-        <table class="raport-table" style="font-size:9.5px;">
-          <thead><tr><th>Rentang</th><th>Predikat</th><th>Keterangan</th></tr></thead>
+        <div class="section-band">A. Skala Nilai Akademik (Raport Umum)</div>
+        <table class="scale-table">
+          <thead><tr><th style="width:74px;">Rentang</th><th style="width:88px;">Predikat</th><th>Keterangan</th></tr></thead>
           <tbody>
-            <tr><td class="center">90 – 100</td><td class="center"><strong>A</strong></td><td>Sangat Baik (Mumtaz)</td></tr>
-            <tr><td class="center">80 – 89</td><td class="center"><strong>B</strong></td><td>Baik (Jayyid Jiddan)</td></tr>
-            <tr><td class="center">70 – 79</td><td class="center"><strong>C</strong></td><td>Cukup (Jayyid)</td></tr>
-            <tr><td class="center">&lt; 70</td><td class="center nilai-kurang"><strong>D</strong></td><td>Perlu Bimbingan (Di bawah KKM)</td></tr>
+            <tr><td style="text-align:center;">91 – 100</td><td style="text-align:center;"><strong>Istimewa</strong></td><td>Pencapaian sangat tinggi melampaui KKM</td></tr>
+            <tr><td style="text-align:center;">81 – 90</td><td style="text-align:center;"><strong>Sangat Baik</strong></td><td>Penguasaan materi sangat baik</td></tr>
+            <tr><td style="text-align:center;">71 – 80</td><td style="text-align:center;"><strong>Baik</strong></td><td>Penguasaan materi baik sesuai standar</td></tr>
+            <tr><td style="text-align:center;">61 – 70</td><td style="text-align:center;"><strong>Cukup</strong></td><td>Cukup memadai, perlu penguatan materi</td></tr>
+            <tr><td style="text-align:center;">&le; 60</td><td style="text-align:center;" class="nilai-kurang"><strong>Kurang</strong></td><td>Perlu bimbingan lebih lanjut</td></tr>
+          </tbody>
+        </table>
+        <div class="scale-note"><strong>Kepribadian:</strong> A (Sangat Baik) • B (Baik) • C (Cukup)</div>
+
+        <div class="section-band" style="background:#0e7490;">B. Skala Predikat Tahfidz (Tanpa KKM)</div>
+        <table class="scale-table teal">
+          <thead><tr><th style="width:74px;">Rentang</th><th style="width:104px;">Predikat</th><th>Keterangan</th></tr></thead>
+          <tbody>
+            <tr><td style="text-align:center;">90 – 100</td><td style="text-align:center;"><strong>Mumtaz</strong></td><td>Sangat Baik</td></tr>
+            <tr><td style="text-align:center;">80 – 89</td><td style="text-align:center;"><strong>Jayyid Jiddan</strong></td><td>Baik</td></tr>
+            <tr><td style="text-align:center;">70 – 79</td><td style="text-align:center;"><strong>Jayyid</strong></td><td>Cukup Baik</td></tr>
+            <tr><td style="text-align:center;">&lt; 70</td><td style="text-align:center;"><strong>Maqbul</strong></td><td>Terus Berkembang</td></tr>
           </tbody>
         </table>
 
@@ -1280,11 +1759,16 @@
       document.getElementById('zoom-badge').textContent = `${Math.round(currentZoom * 100)}%`;
     }
 
-    // Swipe kiri / kanan untuk layar HP
+    // Swipe kiri / kanan untuk layar HP (dibatasi pada area buku agar tidak bentrok dg kontrol topbar)
     let touchStartX = 0;
-    document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    let touchInsideStage = false;
+    document.addEventListener('touchstart', e => {
+      const stage = document.getElementById('book-stage');
+      touchInsideStage = Boolean(stage && stage.contains(e.target));
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
     document.addEventListener('touchend', e => {
-      if (document.getElementById('reader-view').classList.contains('hidden')) return;
+      if (!touchInsideStage || document.getElementById('reader-view').classList.contains('hidden')) return;
       const diff = e.changedTouches[0].screenX - touchStartX;
       if (Math.abs(diff) > 55) {
         if (diff < 0) nextPage();
@@ -1295,6 +1779,7 @@
     // Navigasi keyboard (Panah Kiri/Kanan)
     document.addEventListener('keydown', e => {
       if (document.getElementById('reader-view').classList.contains('hidden')) return;
+      if (e.target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
       if (e.key === 'ArrowRight') nextPage();
       if (e.key === 'ArrowLeft') prevPage();
     });
