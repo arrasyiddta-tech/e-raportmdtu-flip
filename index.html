@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
+  <title>E-Book Flip Raport Santri — MDTU AR-RASYID</title>
+  <meta name="description" content="Portal E-Book Flip Raport Santri (Umum & Tahfidz) Madrasah Diniyah Takmiliyah Ula (MDTU) AR-RASYID." />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="E-Book Flip Raport Santri — MDTU AR-RASYID" />
+  <meta property="og:description" content="Lihat Laporan Hasil Belajar & Tahfidz Santri secara interaktif melalui Kode QR." />
+
+  <!-- Font Google ringan -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Library QR Scanner ringan (hanya dipakai jika membuka modal scan kamera) -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+
+  <style>
+    :root {
+      --emerald-950: #053314;
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --amber-600: #d97706;
+      --amber-500: #f59e0b;
+      --amber-400: #fbbf24;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --red-700: #b91c1c;
+      --red-50: #fef2f2;
+      --bg-app: #0f2419;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #0d3b26 0%, #051c11 100%);
+      color: var(--slate-900);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-arab {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      direction: rtl;
+    }
+
+    /* UTILITY */
+    .hidden { display: none !important; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; font-weight: 700; font-size: 13px;
+      cursor: pointer; transition: all 0.2s ease; text-decoration: none;
+      padding: 9px 14px; font-family: inherit;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--emerald-900); color: #fff; border: 1px solid var(--emerald-700); }
+    .btn-primary:hover { background: var(--emerald-800); }
+    .btn-amber { background: var(--amber-500); color: var(--emerald-950); }
+    .btn-amber:hover { background: var(--amber-400); }
+    .btn-outline { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    .btn-outline:hover { background: rgba(255,255,255,0.2); }
+    .btn-ghost { background: transparent; color: var(--slate-700); border: 1px solid var(--slate-300); }
+    .btn-ghost:hover { background: var(--slate-100); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* CENTERED VIEWS (GATE / LOADING / ERROR) */
+    .center-view {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .card-panel {
+      background: #fff; border-radius: 20px; width: 100%; max-width: 440px;
+      padding: 28px 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      border-top: 5px solid var(--amber-500); text-align: center;
+    }
+    .brand-badge {
+      width: 64px; height: 64px; border-radius: 16px; margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--emerald-900), var(--emerald-700));
+      color: var(--amber-400); display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 24px; box-shadow: 0 8px 20px rgba(6,78,59,0.25);
+      border: 2px solid var(--amber-400);
+    }
+    .card-panel h1 { font-size: 20px; color: var(--emerald-950); margin-bottom: 4px; }
+    .card-panel p.sub { font-size: 13px; color: var(--slate-500); margin-bottom: 20px; line-height: 1.5; }
+    .input-group { text-align: left; margin-bottom: 12px; }
+    .input-group label { display: block; font-size: 11.5px; font-weight: 700; color: var(--emerald-900); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .input-group input, .input-group select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--slate-300); border-radius: 10px;
+      font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s;
+    }
+    .input-group input:focus, .input-group select:focus { border-color: var(--emerald-700); }
+    .divider-or {
+      display: flex; align-items: center; gap: 10px; margin: 18px 0;
+      font-size: 11px; font-weight: 700; color: var(--slate-400); text-transform: uppercase;
+    }
+    .divider-or::before, .divider-or::after { content: ''; flex: 1; height: 1px; background: var(--slate-200); }
+
+    /* SPINNER */
+    .spinner {
+      width: 44px; height: 44px; border: 4px solid rgba(245,158,11,0.25);
+      border-top-color: var(--amber-500); border-radius: 50%;
+      animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* QR MODAL */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(5,28,17,0.85);
+      z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-box {
+      background: #fff; border-radius: 18px; width: 100%; max-width: 400px;
+      overflow: hidden; box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+    }
+    .modal-head {
+      background: var(--emerald-900); color: #fff; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h3 { font-size: 15px; font-weight: 700; }
+    .modal-body { padding: 16px; text-align: center; }
+    #qr-reader { width: 100%; border-radius: 12px; overflow: hidden; }
+
+    /* READER SHELL */
+    .reader-shell {
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+    .topbar {
+      background: rgba(5,51,20,0.92); backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--amber-500);
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; position: sticky; top: 0; z-index: 50; color: #fff;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .topbar-title { font-size: 14px; font-weight: 800; color: var(--amber-400); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-sub { font-size: 11px; color: #d1fae5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    /* BOOK STAGE */
+    .stage {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 20px 12px 90px; overflow: auto;
+      perspective: 2200px;
+    }
+    .zoom-wrapper {
+      transform-origin: top center;
+      transition: transform 0.25s ease;
+      display: flex; justify-content: center; width: 100%;
+    }
+    .book-container {
+      display: flex; align-items: stretch; justify-content: center;
+      gap: 0; position: relative;
+      max-width: 1060px; width: 100%;
+      transition: transform 0.35s ease;
+    }
+
+    /* SINGLE PAGE (A4 proportion) */
+    .page-sheet {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      min-height: 735px;
+      padding: 26px 24px;
+      position: relative;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+      border-radius: 6px;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      color: var(--slate-900);
+      font-size: 11.5px;
+      line-height: 1.45;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+    }
+    .page-sheet.active {
+      display: flex;
+      animation: flipIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .page-sheet.flip-prev {
+      animation: flipInPrev 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes flipIn {
+      0% { opacity: 0.2; transform: perspective(1800px) rotateY(-18deg) scale(0.97); }
+      100% { opacity: 1; transform: perspective(1800px) rotateY(0deg) scale(1); }
+    }
+    @keyframes flipInPrev {
+      0% { opacity: 0.2; transform: perspective(1800px) rotateY(18deg) scale(0.97); }
+      100% { opacity: 1; transform: perspective(1800px) rotateY(0deg) scale(1); }
+    }
+
+    /* Desktop 2-page spread */
+    @media (min-width: 960px) {
+      .book-container.spread-mode .page-sheet.active-left,
+      .book-container.spread-mode .page-sheet.active-right {
+        display: flex;
+        max-width: 515px;
+        min-height: 728px;
+      }
+      .book-container.spread-mode .page-sheet.active-left {
+        border-radius: 8px 2px 2px 8px;
+        box-shadow: -8px 18px 40px rgba(0,0,0,0.4), inset -16px 0 24px -18px rgba(0,0,0,0.18);
+        border-right: 1px solid #e2e8f0;
+      }
+      .book-container.spread-mode .page-sheet.active-right {
+        border-radius: 2px 8px 8px 2px;
+        box-shadow: 8px 18px 40px rgba(0,0,0,0.4), inset 16px 0 24px -18px rgba(0,0,0,0.18);
+      }
+      .book-container.spread-mode .page-sheet.active-single {
+        display: flex;
+        max-width: 520px;
+        border-radius: 8px;
+      }
+    }
+
+    /* BOTTOM TOOLBAR */
+    .bottombar {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      background: rgba(5,51,20,0.95); backdrop-filter: blur(10px);
+      border: 1.5px solid var(--amber-500);
+      border-radius: 999px; padding: 6px 10px;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      z-index: 60; color: #fff;
+    }
+    .page-indicator {
+      font-size: 12px; font-weight: 800; color: var(--amber-400);
+      min-width: 78px; text-align: center; padding: 0 4px;
+    }
+    .bottombar .btn { border-radius: 999px; padding: 7px 12px; font-size: 12px; }
+    .zoom-badge { font-size: 11px; color: #d1fae5; min-width: 38px; text-align: center; font-weight: 700; }
+
+    /* ================= PAGE 1: COVER ================= */
+    .cover-page {
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    }
+    .cover-frame {
+      flex: 1;
+      border: 4px double var(--emerald-900);
+      outline: 2px solid var(--amber-500);
+      outline-offset: -9px;
+      padding: 28px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      text-align: center; position: relative;
+      background: #fff;
+    }
+    .corner-ornament {
+      position: absolute; width: 28px; height: 28px;
+      border: 3px solid var(--amber-500);
+    }
+    .corner-tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
+    .corner-tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
+    .corner-bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
+    .corner-br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
+    .cover-logo {
+      width: 96px; height: 96px; object-fit: contain; margin: 10px auto;
+      border-radius: 12px;
+    }
+    .cover-logo-fallback {
+      width: 88px; height: 88px; margin: 10px auto; border-radius: 50%;
+      background: var(--emerald-900); color: var(--amber-400);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 28px; border: 3px solid var(--amber-500);
+    }
+    .cover-yayasan { font-size: 11px; font-weight: 700; color: var(--emerald-800); letter-spacing: 0.8px; text-transform: uppercase; }
+    .cover-lembaga { font-size: 17px; font-weight: 800; color: var(--emerald-950); margin-top: 2px; line-height: 1.25; }
+    .cover-alamat { font-size: 10px; color: var(--slate-500); margin-top: 4px; }
+    .cover-title-box {
+      border-top: 2px solid var(--amber-500); border-bottom: 2px solid var(--amber-500);
+      padding: 14px 10px; width: 100%; margin: 14px 0;
+      background: linear-gradient(90deg, #ffffff 0%, var(--emerald-50) 50%, #ffffff 100%);
+    }
+    .cover-title-box h2 { font-size: 15px; font-weight: 800; color: var(--emerald-900); letter-spacing: 0.6px; line-height: 1.35; }
+    .cover-title-box .sub-arab { font-size: 16px; color: var(--amber-600); margin-top: 4px; font-weight: 700; }
+    .cover-id-card {
+      width: 100%; background: var(--slate-50); border: 1.5px solid var(--emerald-900);
+      border-radius: 10px; padding: 12px 14px; text-align: left;
+    }
+    .cover-id-row { display: flex; justify-content: space-between; padding: 3.5px 0; border-bottom: 1px dashed var(--slate-200); font-size: 11.5px; }
+    .cover-id-row:last-child { border-bottom: none; }
+    .cover-id-row span.lbl { color: var(--slate-600); font-weight: 600; }
+    .cover-id-row span.val { color: var(--emerald-950); font-weight: 800; text-align: right; }
+    .cover-footer { font-size: 10.5px; color: var(--emerald-900); font-weight: 700; margin-top: 8px; }
+
+    /* ================= SHARED INNER PAGE KOP (NO LOGO) ================= */
+    .kop-text {
+      text-align: center;
+      border-bottom: 3.5px double var(--emerald-900);
+      padding-bottom: 8px; margin-bottom: 12px;
+    }
+    .kop-text .k-yayasan { font-size: 9.5px; font-weight: 700; color: var(--emerald-800); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kop-text .k-lembaga { font-size: 14px; font-weight: 800; color: var(--emerald-950); line-height: 1.2; }
+    .kop-text .k-alamat { font-size: 9px; color: var(--slate-600); margin-top: 2px; }
+    .kop-text .k-judul {
+      display: inline-block; margin-top: 6px; padding: 2px 12px;
+      background: var(--emerald-900); color: var(--amber-400);
+      font-size: 10px; font-weight: 800; border-radius: 999px; letter-spacing: 0.5px;
+    }
+
+    /* ================= PAGE 2: BIODATA ================= */
+    .bio-header { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+    .bio-photo {
+      width: 78px; height: 100px; border: 2px solid var(--emerald-900);
+      border-radius: 6px; object-fit: cover; flex-shrink: 0; background: var(--slate-100);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; color: var(--slate-400); text-align: center; padding: 4px;
+    }
+    .bio-table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    .bio-table tr td { padding: 3.5px 5px; border-bottom: 1px solid var(--slate-200); vertical-align: top; }
+    .bio-table tr td:first-child { width: 36%; color: var(--slate-600); font-weight: 600; }
+    .bio-table tr td:nth-child(2) { width: 3%; text-align: center; }
+    .bio-table tr td:last-child { color: var(--slate-900); font-weight: 600; }
+    .section-band {
+      background: var(--emerald-900); color: #fff; font-size: 10px; font-weight: 800;
+      padding: 4px 8px; border-radius: 4px; margin: 10px 0 6px;
+      border-left: 4px solid var(--amber-500); text-transform: uppercase; letter-spacing: 0.4px;
+    }
+
+    /* ================= PAGE 3: RAPORT UMUM ================= */
+    .summary-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+    }
+    .sum-card {
+      background: var(--emerald-50); border: 1px solid var(--emerald-100);
+      border-top: 3px solid var(--emerald-900); border-radius: 6px;
+      padding: 6px 4px; text-align: center;
+    }
+    .sum-card .s-lbl { font-size: 8.5px; font-weight: 700; color: var(--slate-600); text-transform: uppercase; }
+    .sum-card .s-val { font-size: 14px; font-weight: 800; color: var(--emerald-950); margin-top: 1px; }
+    .sum-card.amber { background: var(--amber-50); border-top-color: var(--amber-500); }
+
+    .raport-table { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 8px; }
+    .raport-table th, .raport-table td { border: 1px solid var(--slate-300); padding: 3.5px 5px; }
+    .raport-table th { background: var(--emerald-900); color: #fff; font-weight: 700; text-align: center; font-size: 9.5px; }
+    .raport-table td.center { text-align: center; }
+    .raport-table tr.group-row td { background: var(--emerald-50); font-weight: 800; color: var(--emerald-900); font-size: 9.5px; }
+    .nilai-kurang { color: var(--red-700) !important; font-weight: 800; background: var(--red-50); }
+
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .note-box {
+      border: 1px solid var(--slate-300); border-left: 3.5px solid var(--emerald-900);
+      border-radius: 4px; padding: 6px 8px; background: var(--slate-50); font-size: 10px;
+      margin-top: 6px;
+    }
+    .decision-box {
+      margin-top: 6px; border: 1.5px solid var(--amber-500); background: var(--amber-50);
+      border-radius: 6px; padding: 6px 10px; font-size: 10px;
+    }
+
+    /* ================= PAGE 4: TAHFIDZ ================= */
+    .thz-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+    .thz-table { width: 100%; border-collapse: collapse; font-size: 8.6px; }
+    .thz-table th, .thz-table td { border: 1px solid var(--slate-300); padding: 2px 3.5px; }
+    .thz-table th { background: var(--emerald-900); color: #fff; text-align: center; font-size: 8.5px; }
+    .thz-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .badge-lulus { color: var(--emerald-900); font-weight: 800; }
+    .badge-proses { color: var(--amber-600); font-weight: 700; }
+
+    /* ================= PAGE 5: PENGESAHAN ================= */
+    .ttd-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px;
+      margin: 14px 0; text-align: center; font-size: 10.5px;
+    }
+    .ttd-box { min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; }
+    .ttd-space { height: 46px; display: flex; align-items: center; justify-content: center; }
+    .ttd-space img { max-height: 44px; max-width: 120px; object-fit: contain; }
+    .ttd-name { font-weight: 800; text-decoration: underline; color: var(--emerald-950); }
+    .doa-card {
+      margin-top: auto; background: linear-gradient(135deg, var(--emerald-900), var(--emerald-800));
+      color: #fff; border-radius: 10px; padding: 14px; text-align: center;
+      border: 2px solid var(--amber-500);
+    }
+    .doa-card .doa-arab { font-size: 16px; color: var(--amber-400); margin-bottom: 6px; line-height: 1.7; }
+    .doa-card p { font-size: 10px; color: #ecfdf5; line-height: 1.5; }
+
+    .page-num-foot {
+      margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between;
+      font-size: 9px; color: var(--slate-500); border-top: 1px solid var(--slate-200);
+    }
+
+    /* ================= PRINT MEDIA (5 HALAMAN A4 BERSIH) ================= */
+    @page { size: A4 portrait; margin: 10mm; }
+    @media print {
+      html, body { background: #fff !important; color: #000 !important; }
+      .topbar, .bottombar, #gate-view, #loading-view, #error-view, #qr-modal { display: none !important; }
+      .stage { padding: 0 !important; overflow: visible !important; display: block !important; }
+      .zoom-wrapper { transform: none !important; display: block !important; }
+      .book-container { display: block !important; max-width: 100% !important; }
+      .page-sheet {
+        display: flex !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 274mm !important;
+        height: 274mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 8mm !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        animation: none !important;
+      }
+      .page-sheet:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= 1. GATE VIEW (Akses Langsung tanpa ?nis=) ================= -->
+  <div id="gate-view" class="center-view hidden">
+    <div class="card-panel">
+      <div class="brand-badge">AR</div>
+      <h1>Portal E-Book Raport Santri</h1>
+      <p class="sub">MDTU AR-RASYID • Mode Baca (Read-Only)<br/>Scan Kode QR dari Kartu ID Santri atau masukkan NIS & Kode Token.</p>
+
+      <button type="button" class="btn btn-amber" style="width:100%; padding:12px;" onclick="openQrScanner()">
+        📷 Scan QR Code Kartu Santri
+      </button>
+
+      <div class="divider-or">atau masuk manual</div>
+
+      <form onsubmit="handleManualSubmit(event)">
+        <div class="input-group">
+          <label for="inp-nis">NIS Santri</label>
+          <input id="inp-nis" type="text" placeholder="Contoh: 262740001" required autocomplete="off" />
+        </div>
+        <div class="input-group">
+          <label for="inp-token">Kode Token</label>
+          <input id="inp-token" type="text" placeholder="Contoh: A7K9M" required autocomplete="off" style="text-transform:uppercase;" />
+        </div>
+        <div class="input-group">
+          <label for="inp-smt">Semester</label>
+          <select id="inp-smt">
+            <option value="1">Semester 1 (Ganjil)</option>
+            <option value="2">Semester 2 (Genap)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:11px; margin-top:4px;">
+          📖 Buka E-Book Raport
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= 2. LOADING VIEW ================= -->
+  <div id="loading-view" class="center-view hidden">
+    <div class="card-panel">
+      <div class="spinner"></div>
+      <h1 style="font-size:17px;">Memuat E-Book Raport...</h1>
+      <p class="sub" style="margin-bottom:0;">Mengambil data terbaru dari server madrasah.</p>
+    </div>
+  </div>
+
+  <!-- ================= 3. ERROR VIEW ================= -->
+  <div id="error-view" class="center-view hidden">
+    <div class="card-panel" style="border-top-color: var(--red-700);">
+      <div style="font-size:44px; margin-bottom:10px;">⚠️</div>
+      <h1 id="err-title">Raport Tidak Dapat Dibuka</h1>
+      <p class="sub" id="err-msg">Terjadi kesalahan saat memverifikasi data santri.</p>
+      <a href="raport-flip.html" class="btn btn-primary" style="width:100%;">← Kembali ke Halaman Awal</a>
+    </div>
+  </div>
+
+  <!-- ================= 4. READER VIEW (5 HALAMAN FLIPBOOK) ================= -->
+  <div id="reader-view" class="reader-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div style="width:32px;height:32px;border-radius:8px;background:var(--amber-500);color:var(--emerald-950);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0;">AR</div>
+        <div style="min-width:0;">
+          <div class="topbar-title" id="top-title">E-Book Raport Santri</div>
+          <div class="topbar-sub" id="top-sub">MDTU AR-RASYID</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-amber" onclick="window.print()" title="Unduh PDF / Cetak 5 Halaman A4">
+          🖨️ <span class="hide-xs">PDF / Cetak</span>
+        </button>
+        <a href="raport-flip.html" class="btn btn-outline" title="Ganti Santri">
+          ↩
+        </a>
+      </div>
+    </header>
+
+    <main class="stage" id="book-stage">
+      <div class="zoom-wrapper" id="zoom-wrapper">
+        <div class="book-container" id="book-container">
+          <!-- 5 halaman dirender oleh JavaScript -->
+          <section class="page-sheet cover-page" id="page-1" data-page="1"></section>
+          <section class="page-sheet" id="page-2" data-page="2"></section>
+          <section class="page-sheet" id="page-3" data-page="3"></section>
+          <section class="page-sheet" id="page-4" data-page="4"></section>
+          <section class="page-sheet" id="page-5" data-page="5"></section>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottombar" aria-label="Navigasi E-Book">
+      <button type="button" class="btn btn-outline" id="btn-prev" onclick="prevPage()">◀</button>
+      <div class="page-indicator" id="page-indicator">Hal 1 / 5</div>
+      <button type="button" class="btn btn-outline" id="btn-next" onclick="nextPage()">▶</button>
+      <span style="width:1px;height:18px;background:rgba(255,255,255,0.2);"></span>
+      <button type="button" class="btn btn-outline" onclick="changeZoom(-0.1)" title="Perkecil">−</button>
+      <span class="zoom-badge" id="zoom-badge">100%</span>
+      <button type="button" class="btn btn-outline" onclick="changeZoom(0.1)" title="Perbesar">+</button>
+    </nav>
+  </div>
+
+  <!-- ================= QR SCANNER MODAL ================= -->
+  <div id="qr-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>📷 Scan Kode QR Kartu Santri</h3>
+        <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="closeQrScanner()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="qr-reader"></div>
+        <p id="qr-status" style="font-size:12px;color:var(--slate-600);margin-top:10px;">
+          Arahkan kamera ke Kode QR pada Kartu ID Santri.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. KONFIGURASI SUPABASE (SESUAIKAN DENGAN PROYEK SUPABASE ANDA)
+     *************************************************************************/
+    // Tempel hasil tombol "Salin Konfigurasi Sinkronisasi (JSON)" dari panel Kartu ID ke sini
+    const PORTAL_SYNC_CONFIG = {
+      BASE_URL: 'https://arrasyidbusiness.github.io/eraportmdtu/portal-santri.html',
+      TOKEN_SALT: 'MDTU-ARRASYID-FLIP-2026',
+      QR_MODE: 'permanent',
+      SUPABASE: {
+        SUPABASE_URL: 'https://YOUR_PROJECT_ID.supabase.co',
+        SUPABASE_KEY: 'YOUR_SUPABASE_ANON_KEY',
+        TABLE: 'eraport_state',
+        ROW_ID: ''
+      }
+    };
+
+    const SUPABASE_URL = PORTAL_SYNC_CONFIG.SUPABASE.SUPABASE_URL;
+    const SUPABASE_ANON_KEY = PORTAL_SYNC_CONFIG.SUPABASE.SUPABASE_KEY;
+    const SUPABASE_TABLE = PORTAL_SYNC_CONFIG.SUPABASE.TABLE || 'eraport_state';
+    const SYNC_DEFAULT_SALT = PORTAL_SYNC_CONFIG.TOKEN_SALT || 'MDTU-ARRASYID-FLIP-2026';
+
+    // Daftar Mata Pelajaran (sesuai struktur index.html MDTU AR-RASYID)
+    const SUBJECTS = [
+      { id: 'alquran',    group: 'A', label: "Al Qur'an",      arab: 'القرآن',           kkm: 70 },
+      { id: 'hadist',     group: 'A', label: 'Hadist',         arab: 'الحديث',           kkm: 70 },
+      { id: 'aqidah',     group: 'A', label: 'Aqidah',         arab: 'العقيدة',          kkm: 70 },
+      { id: 'akhlak',     group: 'A', label: 'Akhlak',         arab: 'الأخلاق',          kkm: 70 },
+      { id: 'fiqih',      group: 'A', label: 'Fiqih',          arab: 'الفقه',            kkm: 70 },
+      { id: 'tarikh',     group: 'A', label: 'Tarikh Islam',   arab: 'التاريخ الإسلامي', kkm: 70 },
+      { id: 'bahasaarab', group: 'A', label: 'Bahasa Arab',    arab: 'اللغة العربية',    kkm: 70 },
+      { id: 'juzama',     group: 'B', label: "Juz'ama",        arab: 'جزء عم',           kkm: 70 },
+      { id: 'pegon',      group: 'B', label: 'Pegon',          arab: 'بيجون',            kkm: 70 },
+      { id: 'aqidatul',   group: 'B', label: 'Aqidatul Awwam', arab: 'عقيدة العوام',     kkm: 70 },
+    ];
+
+    // 37 Surat Juz 30 (An-Naba s.d. An-Nas)
+    const SURAT_JUZ_30 = [
+      { no: 78, nama: "An-Naba'", ayat: 40 }, { no: 79, nama: "An-Nazi'at", ayat: 46 },
+      { no: 80, nama: "'Abasa", ayat: 42 }, { no: 81, nama: "At-Takwir", ayat: 29 },
+      { no: 82, nama: "Al-Infitar", ayat: 19 }, { no: 83, nama: "Al-Mutaffifin", ayat: 36 },
+      { no: 84, nama: "Al-Insyiqaq", ayat: 25 }, { no: 85, nama: "Al-Buruj", ayat: 22 },
+      { no: 86, nama: "At-Tariq", ayat: 17 }, { no: 87, nama: "Al-A'la", ayat: 19 },
+      { no: 88, nama: "Al-Gasyiyah", ayat: 26 }, { no: 89, nama: "Al-Fajr", ayat: 30 },
+      { no: 90, nama: "Al-Balad", ayat: 20 }, { no: 91, nama: "Asy-Syams", ayat: 15 },
+      { no: 92, nama: "Al-Lail", ayat: 21 }, { no: 93, nama: "Ad-Duha", ayat: 11 },
+      { no: 94, nama: "Asy-Syarh", ayat: 8 }, { no: 95, nama: "At-Tin", ayat: 8 },
+      { no: 96, nama: "Al-'Alaq", ayat: 19 }, { no: 97, nama: "Al-Qadr", ayat: 5 },
+      { no: 98, nama: "Al-Bayyinah", ayat: 8 }, { no: 99, nama: "Az-Zalzalah", ayat: 8 },
+      { no: 100, nama: "Al-'Adiyat", ayat: 11 }, { no: 101, nama: "Al-Qari'ah", ayat: 11 },
+      { no: 102, nama: "At-Takasur", ayat: 8 }, { no: 103, nama: "Al-'Asr", ayat: 3 },
+      { no: 104, nama: "Al-Humazah", ayat: 9 }, { no: 105, nama: "Al-Fil", ayat: 5 },
+      { no: 106, nama: "Quraisy", ayat: 4 }, { no: 107, nama: "Al-Ma'un", ayat: 7 },
+      { no: 108, nama: "Al-Kausar", ayat: 3 }, { no: 109, nama: "Al-Kafirun", ayat: 6 },
+      { no: 110, nama: "An-Nasr", ayat: 3 }, { no: 111, nama: "Al-Lahab", ayat: 5 },
+      { no: 112, nama: "Al-Ikhlas", ayat: 4 }, { no: 113, nama: "Al-Falaq", ayat: 5 },
+      { no: 114, nama: "An-Nas", ayat: 6 }
+    ];
+
+    /*************************************************************************
+     * 2. FUNGSI GENERATOR TOKEN QR (HARUS SAMA DENGAN KARTU ID SANTRI)
+     *************************************************************************/
+    function _imul32(a, b) {
+      const ah = (a >>> 16) & 0xffff, al = a & 0xffff;
+      const bh = (b >>> 16) & 0xffff, bl = b & 0xffff;
+      return ((al * bl) + (((ah * bl + al * bh) << 16) >>> 0)) | 0;
+    }
+
+    function _padLeftZero(str, len) {
+      let s = String(str || '');
+      while (s.length < len) s = '0' + s;
+      return s;
+    }
+
+    function generateFlipToken(nis, salt) {
+      const activeSalt = String(
+        salt !== undefined && salt !== null && String(salt).trim() !== ''
+          ? salt
+          : SYNC_DEFAULT_SALT
+      ).trim();
+      const raw = String(nis || '').trim() + '|' + activeSalt;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        h1 ^= ch;
+        h1 = _imul32(h1, 0x01000193);
+        h2 ^= (ch + i * 17);
+        h2 = _imul32(h2, 0x85ebca6b);
+      }
+      const p1 = _padLeftZero((h1 >>> 0).toString(36).toUpperCase(), 7);
+      const p2 = _padLeftZero((h2 >>> 0).toString(36).toUpperCase(), 7);
+      return (p1.slice(0, 5) + p2.slice(0, 5)).slice(0, 10);
+    }
+
+    /*************************************************************************
+     * 3. STATE & UTILITAS UI
+     *************************************************************************/
+    let currentPage = 1;
+    const TOTAL_PAGES = 5;
+    let currentZoom = 1.0;
+    let html5QrScanner = null;
+
+    function showView(id) {
+      ['gate-view', 'loading-view', 'error-view', 'reader-view'].forEach(v => {
+        document.getElementById(v).classList.toggle('hidden', v !== id);
+      });
+    }
+
+    function showError(title, msg) {
+      document.getElementById('err-title').textContent = title;
+      document.getElementById('err-msg').textContent = msg;
+      showView('error-view');
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function getPredikat(score) {
+      const n = Number(score);
+      if (isNaN(n)) return '-';
+      if (n >= 90) return 'A';
+      if (n >= 80) return 'B';
+      if (n >= 70) return 'C';
+      return 'D';
+    }
+
+    function getPredikatLabel(p) {
+      return ({ A: 'Sangat Baik', B: 'Baik', C: 'Cukup', D: 'Kurang' })[p] || '-';
+    }
+
+    function isDesktopSpread() {
+      return window.innerWidth >= 960;
+    }
+
+    /*************************************************************************
+     * 4. FETCH DATA SUPABASE (READ-ONLY)
+     *************************************************************************/
+    async function fetchSupabaseState() {
+      if (!SUPABASE_URL || SUPABASE_URL.includes('YOUR_PROJECT_ID')) {
+        throw new Error('KONFIGURASI_BELUM_DIISI');
+      }
+      const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_TABLE}?select=payload&order=updated_at.desc&limit=1`;
+      const res = await fetch(url, {
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'Accept': 'application/json'
+        }
+      });
+      if (!res.ok) throw new Error('GAGAL_KONEKSI');
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length || !rows[0].payload) {
+        throw new Error('DATA_KOSONG');
+      }
+      return typeof rows[0].payload === 'string' ? JSON.parse(rows[0].payload) : rows[0].payload;
+    }
+
+    /*************************************************************************
+     * 5. INISIALISASI & VALIDASI URL
+     *************************************************************************/
+    async function init() {
+      const params = new URLSearchParams(window.location.search);
+      const nis = (params.get('nis') || '').trim();
+      const smt = params.get('smt') === '2' ? 2 : 1;
+      const token = (params.get('t') || '').trim().toUpperCase();
+
+      if (!nis) {
+        showView('gate-view');
+        return;
+      }
+
+      if (!token) {
+        showError('Token Tidak Ditemukan', 'Link raport memerlukan Kode Token yang sah. Silakan scan ulang Kode QR dari Kartu ID Santri.');
+        return;
+      }
+
+      showView('loading-view');
+      try {
+        const state = await fetchSupabaseState();
+        const activeSalt = (state && state.portalSync && state.portalSync.tokenSalt)
+          ? String(state.portalSync.tokenSalt).trim()
+          : SYNC_DEFAULT_SALT;
+        const expectedToken = generateFlipToken(nis, activeSalt);
+        if (token !== expectedToken) {
+          showError('Token Tidak Valid', 'Kode Token tidak cocok dengan NIS santri tersebut. Pastikan Anda membuka link asli dari Kartu ID Santri.');
+          return;
+        }
+
+        const students = Array.isArray(state.students) ? state.students : [];
+        const santri = students.find(s => String(s.nis || '').trim() === nis);
+        if (!santri) {
+          showError('Santri Tidak Ditemukan', `Data raport untuk NIS ${nis} tidak ditemukan atau belum di-publish oleh madrasah.`);
+          return;
+        }
+        renderAllPages(state, santri, smt);
+        document.getElementById('top-title').textContent = santri.nama || 'Raport Santri';
+        document.getElementById('top-sub').textContent = `${santri.kelas || '-'} • Semester ${smt} • ${state.madrasah?.tapel || ''}`;
+        showView('reader-view');
+        currentPage = 1;
+        updateBookView();
+      } catch (err) {
+        if (err.message === 'KONFIGURASI_BELUM_DIISI') {
+          showError('Konfigurasi Supabase', 'Konstanta SUPABASE_URL dan SUPABASE_ANON_KEY belum diatur di file raport-flip.html.');
+        } else if (err.message === 'DATA_KOSONG') {
+          showError('Data Belum Di-Publish', 'Admin madrasah belum mempublikasikan data e-Raport ke server.');
+        } else {
+          showError('Koneksi Terputus', 'Tidak dapat terhubung ke server Supabase. Periksa koneksi internet Anda lalu coba muat ulang.');
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 6. HITUNG NILAI & RANGKING
+     *************************************************************************/
+    function computeStudentStats(students, targetSantri, smt) {
+      const getTotal = (s) => {
+        const scores = (s.nilai && s.nilai[smt]) || s.scores?.[smt] || {};
+        return SUBJECTS.reduce((acc, sub) => acc + (Number(scores[sub.id]) || 0), 0);
+      };
+      const sameClass = students.filter(s => (s.kelas || '') === (targetSantri.kelas || ''));
+      const sorted = sameClass.map(s => ({ nis: s.nis, total: getTotal(s) })).sort((a, b) => b.total - a.total);
+      const rankIdx = sorted.findIndex(x => String(x.nis) === String(targetSantri.nis));
+      const total = getTotal(targetSantri);
+      const avg = SUBJECTS.length ? (total / SUBJECTS.length) : 0;
+      return {
+        total,
+        avg: avg.toFixed(1),
+        rank: rankIdx >= 0 ? `#${rankIdx + 1} / ${sameClass.length}` : '-',
+        predikat: getPredikat(avg)
+      };
+    }
+
+    /*************************************************************************
+     * 7. RENDER 5 HALAMAN E-BOOK
+     *************************************************************************/
+    function renderAllPages(state, s, smt) {
+      const m = state.madrasah || {};
+      const namaYayasan = m.yayasan || 'YAYASAN PENDIDIKAN ISLAM AR-RASYID';
+      const namaLembaga = m.nama || 'MDTU AR-RASYID';
+      const alamat = m.alamat || 'Bojong Wetan, Jamblang, Cirebon';
+      const tapel = m.tapel || '2026/2027';
+      const smtLabel = smt === 2 ? '2 (Genap)' : '1 (Ganjil)';
+      const logoSrc = m.logo || m.logoUrl || '';
+
+      const scores = (s.nilai && s.nilai[smt]) || s.scores?.[smt] || {};
+      const kepribadian = (s.kepribadian && s.kepribadian[smt]) || s.personality?.[smt] || {};
+      const absen = (s.absensi && s.absensi[smt]) || s.attendance?.[smt] || { sakit: 0, izin: 0, alpa: 0 };
+      const catatanWali = (s.catatan && s.catatan[smt]) || s.notes?.[smt] || 'Terus tingkatkan semangat belajar, kedisiplinan, dan akhlakul karimah.';
+      const keputusan = s.keputusan || (smt === 2 ? 'Naik ke kelas berikutnya' : '');
+      const stats = computeStudentStats(state.students || [], s, smt);
+
+      // ----- HALAMAN 1: SAMPUL -----
+      document.getElementById('page-1').innerHTML = `
+        <div class="cover-frame">
+          <span class="corner-ornament corner-tl"></span>
+          <span class="corner-ornament corner-tr"></span>
+          <span class="corner-ornament corner-bl"></span>
+          <span class="corner-ornament corner-br"></span>
+
+          <div>
+            <div class="cover-yayasan">${esc(namaYayasan)}</div>
+            <div class="cover-lembaga">${esc(namaLembaga)}</div>
+            <div class="cover-alamat">${esc(alamat)}</div>
+          </div>
+
+          <div>
+            ${logoSrc
+              ? `<img src="${esc(logoSrc)}" alt="Logo Madrasah" class="cover-logo" onerror="this.style.display='none'" />`
+              : `<div class="cover-logo-fallback">AR</div>`}
+          </div>
+
+          <div class="cover-title-box">
+            <h2>LAPORAN HASIL BELAJAR<br/>&amp; TAHFIDZ SANTRI</h2>
+            <div class="sub-arab font-arab">كشف نتائج التعلم وتحفيظ القرآن</div>
+          </div>
+
+          <div class="cover-id-card">
+            <div class="cover-id-row"><span class="lbl">Nama Santri</span><span class="val">${esc(s.nama || '-')}</span></div>
+            <div class="cover-id-row"><span class="lbl">NIS</span><span class="val">${esc(s.nis || '-')}</span></div>
+            <div class="cover-id-row"><span class="lbl">Kelas</span><span class="val">${esc(s.kelas || '-')}</span></div>
+            <div class="cover-id-row"><span class="lbl">Tahun Pelajaran</span><span class="val">${esc(tapel)}</span></div>
+            <div class="cover-id-row"><span class="lbl">Semester</span><span class="val">${esc(smtLabel)}</span></div>
+          </div>
+
+          <div class="cover-footer">DOKUMEN RESMI • MODE BACA (E-BOOK)</div>
+        </div>
+      `;
+
+      // ----- HALAMAN 2: BIODATA / BUKU INDUK -----
+      const foto = s.foto || s.photo || '';
+      document.getElementById('page-2').innerHTML = `
+        <div class="kop-text">
+          <div class="k-yayasan">${esc(namaYayasan)}</div>
+          <div class="k-lembaga">${esc(namaLembaga)}</div>
+          <div class="k-alamat">${esc(alamat)}</div>
+          <div class="k-judul">BIODATA &amp; BUKU INDUK SANTRI</div>
+        </div>
+
+        <div class="bio-header">
+          ${foto
+            ? `<img src="${esc(foto)}" alt="Foto Santri" class="bio-photo" />`
+            : `<div class="bio-photo">Pas Foto<br/>3 x 4</div>`}
+          <div style="flex:1;">
+            <div style="font-size:14px;font-weight:800;color:var(--emerald-950);">${esc(s.nama || '-')}</div>
+            <div style="font-size:11px;color:var(--emerald-700);font-weight:700;">NIS: ${esc(s.nis || '-')} • Kelas: ${esc(s.kelas || '-')}</div>
+            <div style="font-size:10px;color:var(--slate-500);margin-top:4px;">Tahun Pelajaran ${esc(tapel)} • Semester ${esc(smtLabel)}</div>
+          </div>
+        </div>
+
+        <div class="section-band">I. Identitas Santri</div>
+        <table class="bio-table">
+          <tr><td>Nama Lengkap</td><td>:</td><td>${esc(s.nama || '-')}</td></tr>
+          <tr><td>Nomor Induk Santri (NIS)</td><td>:</td><td>${esc(s.nis || '-')}</td></tr>
+          <tr><td>NISN</td><td>:</td><td>${esc(s.nisn || '-')}</td></tr>
+          <tr><td>Jenis Kelamin</td><td>:</td><td>${esc(s.jk || s.jenisKelamin || '-')}</td></tr>
+          <tr><td>Tempat, Tanggal Lahir</td><td>:</td><td>${esc([s.tempatLahir, s.tglLahir].filter(Boolean).join(', ') || s.ttl || '-')}</td></tr>
+          <tr><td>Agama</td><td>:</td><td>${esc(s.agama || 'Islam')}</td></tr>
+          <tr><td>Status dalam Keluarga</td><td>:</td><td>${esc(s.statusKeluarga || 'Anak Kandung')}</td></tr>
+          <tr><td>Anak Ke-</td><td>:</td><td>${esc(s.anakKe || '-')}</td></tr>
+          <tr><td>Alamat Lengkap</td><td>:</td><td>${esc(s.alamat || '-')}</td></tr>
+        </table>
+
+        <div class="section-band">II. Identitas Orang Tua / Wali</div>
+        <table class="bio-table">
+          <tr><td>Nama Ayah</td><td>:</td><td>${esc(s.namaAyah || s.ayah || '-')}</td></tr>
+          <tr><td>Pekerjaan Ayah</td><td>:</td><td>${esc(s.pekerjaanAyah || '-')}</td></tr>
+          <tr><td>Nama Ibu</td><td>:</td><td>${esc(s.namaIbu || s.ibu || '-')}</td></tr>
+          <tr><td>Pekerjaan Ibu</td><td>:</td><td>${esc(s.pekerjaanIbu || '-')}</td></tr>
+          <tr><td>No. Telepon / WA</td><td>:</td><td>${esc(s.telepon || s.noHp || '-')}</td></tr>
+          <tr><td>Nama Wali (jika ada)</td><td>:</td><td>${esc(s.namaWali || '-')}</td></tr>
+          <tr><td>Tanggal Diterima</td><td>:</td><td>${esc(s.tglMasuk || '-')}</td></tr>
+        </table>
+
+        <div class="page-num-foot"><span>${esc(namaLembaga)}</span><span>Halaman 2 dari 5</span></div>
+      `;
+
+      // ----- HALAMAN 3: RAPORT UMUM -----
+      const renderRows = (group) => SUBJECTS.filter(sub => sub.group === group).map((sub, i) => {
+        const val = scores[sub.id] !== undefined && scores[sub.id] !== '' ? Number(scores[sub.id]) : null;
+        const isLow = val !== null && val < sub.kkm;
+        return `
+          <tr>
+            <td class="center">${i + 1}</td>
+            <td>${esc(sub.label)} <span class="font-arab" style="float:right;color:var(--slate-500);font-size:11px;">${sub.arab}</span></td>
+            <td class="center">${sub.kkm}</td>
+            <td class="center ${isLow ? 'nilai-kurang' : ''}">${val !== null ? val : '-'}</td>
+            <td class="center">${val !== null ? getPredikat(val) : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('page-3').innerHTML = `
+        <div class="kop-text">
+          <div class="k-yayasan">${esc(namaYayasan)}</div>
+          <div class="k-lembaga">${esc(namaLembaga)}</div>
+          <div class="k-alamat">${esc(alamat)}</div>
+          <div class="k-judul">LAPORAN HASIL BELAJAR (RAPORT UMUM)</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-size:9.5px;background:var(--slate-50);padding:5px 8px;border:1px solid var(--slate-200);border-radius:4px;margin-bottom:8px;">
+          <div><strong>Nama:</strong> ${esc(s.nama || '-')} (${esc(s.nis || '-')})</div>
+          <div><strong>Kelas:</strong> ${esc(s.kelas || '-')} • <strong>Smt:</strong> ${esc(smtLabel)}</div>
+        </div>
+
+        <div class="summary-grid">
+          <div class="sum-card"><div class="s-lbl">Total Nilai</div><div class="s-val">${stats.total}</div></div>
+          <div class="sum-card"><div class="s-lbl">Rata-Rata</div><div class="s-val">${stats.avg}</div></div>
+          <div class="sum-card amber"><div class="s-lbl">Rangking</div><div class="s-val">${stats.rank}</div></div>
+          <div class="sum-card"><div class="s-lbl">Predikat</div><div class="s-val">${stats.predikat}</div></div>
+        </div>
+
+        <table class="raport-table">
+          <thead>
+            <tr><th style="width:26px;">No</th><th>Mata Pelajaran</th><th style="width:36px;">KKM</th><th style="width:42px;">Nilai</th><th style="width:46px;">Pred.</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><td colspan="5">I. Kelompok A — Mata Pelajaran Utama</td></tr>
+            ${renderRows('A')}
+            <tr class="group-row"><td colspan="5">II. Kelompok B — Muatan Lokal (Mulok)</td></tr>
+            ${renderRows('B')}
+          </tbody>
+        </table>
+
+        <div class="mini-grid">
+          <table class="raport-table" style="margin-bottom:0;">
+            <thead><tr><th colspan="2">III. Kepribadian</th></tr></thead>
+            <tbody>
+              <tr><td>Kelakuan</td><td class="center" style="width:46px;font-weight:700;">${esc(kepribadian.kelakuan || 'B')}</td></tr>
+              <tr><td>Kerajinan</td><td class="center" style="font-weight:700;">${esc(kepribadian.kerajinan || 'B')}</td></tr>
+              <tr><td>Kerapihan</td><td class="center" style="font-weight:700;">${esc(kepribadian.kerapihan || 'B')}</td></tr>
+            </tbody>
+          </table>
+          <table class="raport-table" style="margin-bottom:0;">
+            <thead><tr><th colspan="2">IV. Ketidakhadiran</th></tr></thead>
+            <tbody>
+              <tr><td>Sakit</td><td class="center" style="width:52px;">${Number(absen.sakit || 0)} hari</td></tr>
+              <tr><td>Izin</td><td class="center">${Number(absen.izin || 0)} hari</td></tr>
+              <tr><td>Tanpa Keterangan</td><td class="center">${Number(absen.alpa || 0)} hari</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note-box">
+          <strong>Catatan Wali Kelas:</strong><br/>${esc(catatanWali)}
+        </div>
+
+        ${smt === 2 ? `
+        <div class="decision-box">
+          <strong>Keputusan Akhir Tahun:</strong> ${esc(keputusan)}
+        </div>` : ''}
+
+        <div class="page-num-foot"><span>${esc(namaLembaga)}</span><span>Halaman 3 dari 5</span></div>
+      `;
+
+      // ----- HALAMAN 4: RAPORT TAHFIDZ -----
+      const thzData = s.tahfidz || {};
+      const thzSurat = thzData.surat || thzData.progress || {};
+      const thzKualitas = thzData.kualitas || {};
+      const selesaiCount = SURAT_JUZ_30.filter(sr => {
+        const st = (thzSurat[sr.no] || thzSurat[sr.nama] || '').toString().toLowerCase();
+        return st === 'lulus' || st === 'selesai' || st === 'mumtaz' || st === 'jayyid' || st === '1';
+      }).length;
+
+      const buildSuratRows = (list) => list.map(sr => {
+        const raw = thzSurat[sr.no] || thzSurat[sr.nama] || '-';
+        const isDone = /lulus|selesai|mumtaz|jayyid|baik/i.test(String(raw));
+        return `
+          <tr>
+            <td style="text-align:center;width:22px;">${sr.no}</td>
+            <td>${sr.nama}</td>
+            <td style="text-align:center;width:24px;">${sr.ayat}</td>
+            <td style="text-align:center;width:44px;" class="${isDone ? 'badge-lulus' : 'badge-proses'}">${esc(raw)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('page-4').innerHTML = `
+        <div class="kop-text">
+          <div class="k-yayasan">${esc(namaYayasan)}</div>
+          <div class="k-lembaga">${esc(namaLembaga)}</div>
+          <div class="k-alamat">${esc(alamat)}</div>
+          <div class="k-judul">LAPORAN PROGRES TAHFIDZ JUZ 30</div>
+        </div>
+
+        <div class="thz-stats">
+          <div class="sum-card"><div class="s-lbl">Capaian</div><div class="s-val" style="font-size:12.5px;">${selesaiCount}/37</div></div>
+          <div class="sum-card amber"><div class="s-lbl">Kelancaran</div><div class="s-val" style="font-size:12.5px;">${esc(thzKualitas.kelancaran || '-')}</div></div>
+          <div class="sum-card"><div class="s-lbl">Tajwid</div><div class="s-val" style="font-size:12.5px;">${esc(thzKualitas.tajwid || '-')}</div></div>
+          <div class="sum-card"><div class="s-lbl">Makhraj</div><div class="s-val" style="font-size:12.5px;">${esc(thzKualitas.makhraj || '-')}</div></div>
+        </div>
+
+        <div class="thz-two-col">
+          <table class="thz-table">
+            <thead><tr><th>No</th><th>Surat</th><th>Ayat</th><th>Status</th></tr></thead>
+            <tbody>${buildSuratRows(SURAT_JUZ_30.slice(0, 19))}</tbody>
+          </table>
+          <table class="thz-table">
+            <thead><tr><th>No</th><th>Surat</th><th>Ayat</th><th>Status</th></tr></thead>
+            <tbody>${buildSuratRows(SURAT_JUZ_30.slice(19))}</tbody>
+          </table>
+        </div>
+
+        <div class="note-box" style="margin-top:8px;">
+          <strong>Catatan Musyrif Tahfidz:</strong><br/>${esc(thzData.catatan || 'Tetap istiqomah murajaah di rumah bersama orang tua.')}
+        </div>
+
+        <div class="page-num-foot"><span>${esc(namaLembaga)}</span><span>Halaman 4 dari 5</span></div>
+      `;
+
+      // ----- HALAMAN 5: PENUTUP & PENGESAHAN -----
+      const kota = m.kota || 'Cirebon';
+      const tglCetak = m.tglRaport || new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const kepsek = m.kepsek || m.kepala || 'Kepala Madrasah';
+      const waliKelas = s.waliKelas || m.waliKelas || 'Wali Kelas';
+      const musyrif = thzData.musyrif || m.musyrif || 'Musyrif Tahfidz';
+      const ortu = s.namaAyah || s.namaWali || s.ayah || 'Orang Tua / Wali';
+
+      document.getElementById('page-5').innerHTML = `
+        <div class="kop-text">
+          <div class="k-yayasan">${esc(namaYayasan)}</div>
+          <div class="k-lembaga">${esc(namaLembaga)}</div>
+          <div class="k-alamat">${esc(alamat)}</div>
+          <div class="k-judul">PENGESAHAN &amp; PENUTUP</div>
+        </div>
+
+        <div style="text-align:right;font-size:10.5px;margin-bottom:8px;color:var(--slate-700);">
+          ${esc(kota)}, ${esc(tglCetak)}
+        </div>
+
+        <div class="ttd-grid">
+          <div class="ttd-box">
+            <div>Mengetahui,<br/><strong>Orang Tua / Wali Santri</strong></div>
+            <div class="ttd-space"></div>
+            <div class="ttd-name">${esc(ortu)}</div>
+          </div>
+          <div class="ttd-box">
+            <div>&nbsp;<br/><strong>Wali Kelas</strong></div>
+            <div class="ttd-space">${m.ttdWali ? `<img src="${esc(m.ttdWali)}" alt="TTD Wali" />` : ''}</div>
+            <div class="ttd-name">${esc(waliKelas)}</div>
+          </div>
+          <div class="ttd-box">
+            <div>Pembimbing,<br/><strong>Musyrif Tahfidz</strong></div>
+            <div class="ttd-space">${m.ttdMusyrif ? `<img src="${esc(m.ttdMusyrif)}" alt="TTD Musyrif" />` : ''}</div>
+            <div class="ttd-name">${esc(musyrif)}</div>
+          </div>
+          <div class="ttd-box">
+            <div>Mengesahkan,<br/><strong>Kepala Madrasah</strong></div>
+            <div class="ttd-space">${m.ttdKepsek ? `<img src="${esc(m.ttdKepsek)}" alt="TTD Kepsek" />` : ''}</div>
+            <div class="ttd-name">${esc(kepsek)}</div>
+          </div>
+        </div>
+
+        <div class="section-band">Keterangan Skala Nilai</div>
+        <table class="raport-table" style="font-size:9.5px;">
+          <thead><tr><th>Rentang</th><th>Predikat</th><th>Keterangan</th></tr></thead>
+          <tbody>
+            <tr><td class="center">90 – 100</td><td class="center"><strong>A</strong></td><td>Sangat Baik (Mumtaz)</td></tr>
+            <tr><td class="center">80 – 89</td><td class="center"><strong>B</strong></td><td>Baik (Jayyid Jiddan)</td></tr>
+            <tr><td class="center">70 – 79</td><td class="center"><strong>C</strong></td><td>Cukup (Jayyid)</td></tr>
+            <tr><td class="center">&lt; 70</td><td class="center nilai-kurang"><strong>D</strong></td><td>Perlu Bimbingan (Di bawah KKM)</td></tr>
+          </tbody>
+        </table>
+
+        <div class="doa-card">
+          <div class="doa-arab font-arab">بَارَكَ اللهُ فِي عِلْمِكُمْ وَنَفَعَكُمْ بِهِ</div>
+          <p>
+            Semoga ilmu yang telah dipelajari serta ayat-ayat Al-Qur'an yang dihafal menjadi keberkahan,
+            penerang hati, dan amal jariyah bagi ananda serta kedua orang tua.
+          </p>
+        </div>
+
+        <div class="page-num-foot"><span>${esc(namaLembaga)}</span><span>Halaman 5 dari 5</span></div>
+      `;
+    }
+
+    /*************************************************************************
+     * 8. NAVIGASI FLIPBOOK (1 HALAMAN HP / 2 HALAMAN DESKTOP)
+     *************************************************************************/
+    function updateBookView(direction = 'next') {
+      const container = document.getElementById('book-container');
+      const pages = Array.from(document.querySelectorAll('.page-sheet'));
+      pages.forEach(p => p.classList.remove('active', 'active-left', 'active-right', 'active-single', 'flip-prev'));
+
+      const spread = isDesktopSpread();
+      container.classList.toggle('spread-mode', spread);
+
+      if (spread) {
+        if (currentPage === 1) {
+          document.getElementById('page-1').classList.add('active-single', 'active');
+          document.getElementById('page-indicator').textContent = 'Hal 1 / 5';
+        } else {
+          const left = currentPage % 2 === 0 ? currentPage : currentPage - 1;
+          const right = left + 1;
+          const pL = document.getElementById(`page-${left}`);
+          if (pL) pL.classList.add('active-left', 'active', direction === 'prev' ? 'flip-prev' : '');
+          if (right <= TOTAL_PAGES) {
+            const pR = document.getElementById(`page-${right}`);
+            if (pR) pR.classList.add('active-right', 'active', direction === 'prev' ? 'flip-prev' : '');
+            document.getElementById('page-indicator').textContent = `Hal ${left}–${right} / 5`;
+          } else {
+            document.getElementById('page-indicator').textContent = `Hal ${left} / 5`;
+          }
+          currentPage = left;
+        }
+      } else {
+        const activeEl = document.getElementById(`page-${currentPage}`);
+        if (activeEl) {
+          activeEl.classList.add('active');
+          if (direction === 'prev') activeEl.classList.add('flip-prev');
+        }
+        document.getElementById('page-indicator').textContent = `Hal ${currentPage} / 5`;
+      }
+
+      document.getElementById('btn-prev').disabled = currentPage <= 1;
+      document.getElementById('btn-next').disabled = spread ? currentPage >= 4 : currentPage >= TOTAL_PAGES;
+    }
+
+    function prevPage() {
+      if (isDesktopSpread()) {
+        if (currentPage <= 1) return;
+        currentPage = currentPage === 2 ? 1 : currentPage - 2;
+      } else {
+        if (currentPage <= 1) return;
+        currentPage -= 1;
+      }
+      updateBookView('prev');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextPage() {
+      if (isDesktopSpread()) {
+        if (currentPage >= 4) return;
+        currentPage = currentPage === 1 ? 2 : currentPage + 2;
+      } else {
+        if (currentPage >= TOTAL_PAGES) return;
+        currentPage += 1;
+      }
+      updateBookView('next');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(1.6, Math.max(0.7, Math.round((currentZoom + delta) * 10) / 10));
+      document.getElementById('zoom-wrapper').style.transform = `scale(${currentZoom})`;
+      document.getElementById('zoom-badge').textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    // Swipe kiri / kanan untuk layar HP
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (document.getElementById('reader-view').classList.contains('hidden')) return;
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 55) {
+        if (diff < 0) nextPage();
+        else prevPage();
+      }
+    }, { passive: true });
+
+    // Navigasi keyboard (Panah Kiri/Kanan)
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('reader-view').classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+    });
+
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('reader-view').classList.contains('hidden')) updateBookView();
+    });
+
+    /*************************************************************************
+     * 9. HANDLER FORM MANUAL & SCAN QR KAMERA
+     *************************************************************************/
+    function handleManualSubmit(e) {
+      e.preventDefault();
+      const nis = document.getElementById('inp-nis').value.trim();
+      const token = document.getElementById('inp-token').value.trim().toUpperCase();
+      const smt = document.getElementById('inp-smt').value;
+      window.location.search = `?nis=${encodeURIComponent(nis)}&smt=${encodeURIComponent(smt)}&t=${encodeURIComponent(token)}`;
+    }
+
+    function openQrScanner() {
+      document.getElementById('qr-modal').classList.remove('hidden');
+      const statusEl = document.getElementById('qr-status');
+      if (typeof Html5Qrcode === 'undefined') {
+        statusEl.textContent = 'Library kamera sedang dimuat. Silakan coba beberapa detik lagi.';
+        return;
+      }
+      statusEl.textContent = 'Mengaktifkan kamera...';
+      html5QrScanner = new Html5Qrcode('qr-reader');
+      html5QrScanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+          closeQrScanner();
+          try {
+            const url = new URL(decodedText);
+            if (url.searchParams.get('nis')) {
+              window.location.search = url.search;
+              return;
+            }
+          } catch (_) {}
+          window.location.href = decodedText;
+        },
+        () => {}
+      ).then(() => {
+        statusEl.textContent = 'Arahkan kamera ke Kode QR pada Kartu ID Santri.';
+      }).catch(() => {
+        statusEl.textContent = 'Izin kamera ditolak atau tidak tersedia. Gunakan form input NIS + Token.';
+      });
+    }
+
+    function closeQrScanner() {
+      document.getElementById('qr-modal').classList.add('hidden');
+      if (html5QrScanner) {
+        html5QrScanner.stop().then(() => html5QrScanner.clear()).catch(() => {});
+        html5QrScanner = null;
+      }
+    }
+
+    // Jalankan saat halaman siap
+    init();
+  </script>
+</body>
+</html>
