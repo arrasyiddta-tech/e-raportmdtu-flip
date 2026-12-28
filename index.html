@@ -156,6 +156,107 @@
       padding: 20px 12px 90px; overflow: auto;
       perspective: 2200px;
     }
+
+    /* Full layar tanpa scroll khusus tampilan HP (< 960px) */
+    @media (max-width: 959px) {
+      html, body {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .reader-shell {
+        height: 100vh;
+        height: 100dvh;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .topbar {
+        padding: 7px 12px;
+        flex-shrink: 0;
+      }
+      .topbar-title { font-size: 13px; }
+      .topbar-sub { font-size: 10px; }
+      .topbar .btn { padding: 6px 10px; font-size: 11.5px; }
+      .stage {
+        flex: 1;
+        min-height: 0;
+        padding: 6px 8px 66px;
+        overflow: hidden;
+        align-items: center;
+        justify-content: center;
+      }
+      .zoom-wrapper {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform-origin: center center;
+      }
+      .book-container {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .page-sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+        padding: 12px 12px !important;
+        font-size: 10px !important;
+        line-height: 1.3 !important;
+        overflow: hidden !important;
+        border-radius: 8px;
+      }
+      /* Padatkan komponen di layar HP agar semua pas 1 layar penuh tanpa scroll */
+      .cover-page { padding: 10px !important; }
+      .cover-frame { padding: 16px 12px !important; }
+      .cover-logo { width: 68px !important; height: 68px !important; margin: 4px auto !important; }
+      .cover-logo-fallback { width: 64px !important; height: 64px !important; font-size: 22px !important; margin: 4px auto !important; }
+      .cover-lembaga { font-size: 15px !important; }
+      .cover-title-box { padding: 8px 6px !important; margin: 6px 0 !important; }
+      .cover-title-box h2 { font-size: 13px !important; }
+      .cover-title-box .sub-arab { font-size: 14px !important; margin-top: 2px !important; }
+      .cover-id-card { padding: 8px 10px !important; }
+      .cover-id-row { padding: 2.5px 0 !important; font-size: 10.5px !important; }
+      .kop-text { padding-bottom: 5px !important; margin-bottom: 7px !important; }
+      .kop-text .k-lembaga { font-size: 12px !important; }
+      .kop-text .k-judul { font-size: 9px !important; margin-top: 4px !important; padding: 1.5px 10px !important; }
+      .bio-header { gap: 10px !important; margin-bottom: 7px !important; }
+      .bio-photo { width: 62px !important; height: 78px !important; }
+      .bio-table { font-size: 9.5px !important; }
+      .bio-table tr td { padding: 2.2px 4px !important; }
+      .section-band { font-size: 9px !important; padding: 3px 6px !important; margin: 6px 0 4px !important; }
+      .summary-grid, .thz-stats { gap: 4px !important; margin-bottom: 6px !important; }
+      .sum-card { padding: 4px 2px !important; }
+      .sum-card .s-lbl { font-size: 7.5px !important; }
+      .sum-card .s-val { font-size: 12px !important; }
+      .raport-table { font-size: 9px !important; margin-bottom: 5px !important; }
+      .raport-table th, .raport-table td { padding: 2.2px 4px !important; }
+      .raport-table th { font-size: 8.5px !important; }
+      .mini-grid { gap: 5px !important; }
+      .note-box { padding: 4px 6px !important; font-size: 9px !important; margin-top: 4px !important; }
+      .decision-box { padding: 4px 7px !important; font-size: 9px !important; margin-top: 4px !important; }
+      .thz-table { font-size: 7.4px !important; }
+      .thz-table th, .thz-table td { padding: 1.2px 2.5px !important; }
+      .ttd-grid { gap: 10px 8px !important; margin: 8px 0 !important; font-size: 9.5px !important; }
+      .ttd-box { min-height: 70px !important; }
+      .ttd-space { height: 32px !important; }
+      .doa-card { padding: 9px !important; }
+      .doa-card .doa-arab { font-size: 13.5px !important; margin-bottom: 4px !important; }
+      .doa-card p { font-size: 9px !important; line-height: 1.35 !important; }
+      .page-num-foot { padding-top: 5px !important; font-size: 8px !important; }
+      .bottombar {
+        bottom: 10px;
+        padding: 4px 8px;
+        gap: 5px;
+      }
+      .bottombar .btn { padding: 6px 10px; font-size: 11px; }
+      .page-indicator { font-size: 11px; min-width: 66px; }
+    }
     .zoom-wrapper {
       transform-origin: top center;
       transition: transform 0.25s ease;
@@ -396,7 +497,8 @@
     /* ================= PRINT MEDIA (5 HALAMAN A4 BERSIH) ================= */
     @page { size: A4 portrait; margin: 10mm; }
     @media print {
-      html, body { background: #fff !important; color: #000 !important; }
+      html, body { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; }
+      .reader-shell { height: auto !important; overflow: visible !important; }
       .topbar, .bottombar, #gate-view, #loading-view, #error-view, #qr-modal { display: none !important; }
       .stage { padding: 0 !important; overflow: visible !important; display: block !important; }
       .zoom-wrapper { transform: none !important; display: block !important; }
