@@ -1282,6 +1282,42 @@
       return { nama, nip: '' };
     }
 
+    function findMusyrif(state, santri) {
+      const halaqahKey = String(santri?.halaqah || '').trim();
+      if (Array.isArray(state?.teachers) && halaqahKey && halaqahKey !== '-') {
+        const candidates = state.teachers.filter((tr) => String(tr?.halaqah || '').trim() === halaqahKey && String(tr?.nama || '').trim());
+        if (candidates.length === 1) {
+          return String(candidates[0].nama).trim();
+        }
+        if (candidates.length > 1) {
+          let latest = null;
+          let latestTs = 0;
+          candidates.forEach((tr) => {
+            const ts = Number(tr?.musyrifAssignedAt) || 0;
+            if (ts > latestTs) {
+              latestTs = ts;
+              latest = tr;
+            }
+          });
+          if (latest) return String(latest.nama).trim();
+          const savedName = String(santri?.musyrif || santri?.musyrifTahfidz || '').trim();
+          if (savedName) {
+            const matched = candidates.find((tr) => String(tr?.nama || '').trim() === savedName);
+            if (matched) return String(matched.nama).trim();
+          }
+          return String(candidates[0].nama).trim();
+        }
+      }
+      const m = state?.madrasah || {};
+      const legacyThz = (santri?.tahfidz && typeof santri.tahfidz === 'object') ? santri.tahfidz : {};
+      return String(
+        santri?.musyrif || santri?.musyrifTahfidz ||
+        legacyThz.musyrif || legacyThz.namaMusyrif || legacyThz.pembimbing ||
+        m.musyrif || m.musyrifTahfidz || m.namaMusyrif ||
+        ''
+      ).trim();
+    }
+
     /*************************************************************************
      * 7. RENDER 5 HALAMAN E-BOOK
      *************************************************************************/
@@ -1516,6 +1552,7 @@
         `;
       }).join('');
 
+      const resolvedMusyrif = findMusyrif(state, s);
       const catatanTahfidz = s.catatanRaporTahfidz || s.catatanRapor || thzRekap.narasi;
       const thzW = thzRekap.weights;
 
@@ -1529,7 +1566,7 @@
 
         <div class="thz-meta">
           <div><strong>Halaqah:</strong> ${esc(s.halaqah || '-')}</div>
-          <div><strong>Musyrif:</strong> ${esc(s.musyrif || '-')}</div>
+          <div><strong>Musyrif:</strong> ${esc(resolvedMusyrif || '-')}</div>
           <div><strong>Terakhir:</strong> ${esc(thzRekap.lastSurat)}</div>
         </div>
 
@@ -1595,13 +1632,7 @@
       const waliObj = findWaliKelas(state, s);
       const waliKelas = waliObj.nama;
       const waliNip = waliObj.nip;
-      const legacyThz = (s.tahfidz && typeof s.tahfidz === 'object') ? s.tahfidz : {};
-      const musyrif = String(
-        s.musyrif || s.musyrifTahfidz ||
-        legacyThz.musyrif || legacyThz.namaMusyrif || legacyThz.pembimbing ||
-        m.musyrif || m.musyrifTahfidz || m.namaMusyrif ||
-        ''
-      ).trim();
+      const musyrif = resolvedMusyrif;
       const ortu = s.ortu || s.namaAyah || s.namaWali || s.ayah || 'Orang Tua / Wali';
 
       document.getElementById('page-5').innerHTML = `
